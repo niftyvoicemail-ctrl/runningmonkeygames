@@ -64,37 +64,246 @@
       width: 100%;
     }
 
-    /* SIDE AD RAILS */
+    /* SIDE AD RAILS (120px skyscrapers) */
     .ad-rail {
-      flex: 0 0 300px;
-      width: 300px;
-      min-height: 600px;
-      display: none; /* hidden by default, shown at wide breakpoint below */
+      flex: 0 0 120px;
+      width: 120px;
+      display: none;            /* shown at wide breakpoint below */
       position: sticky;
       top: 24px;
-      align-items: center;
-      justify-content: center;
-      border: 1px dashed rgba(255,255,255,0.15);
-      color: rgba(255,255,255,0.25);
-      font-size: 0.7rem;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      text-align: center;
-      padding: 8px;
     }
 
-    /* Only show rails when there's enough room: main (1100) + padding + 2x300 + gaps */
-    @media (min-width: 1780px) {
+    /* Show rails when there's room: main (1100) + 2 x 120 + 2 x 24 gap */
+    @media (min-width: 1420px) {
       .ad-rail {
-        display: flex;
+        display: block;
       }
     }
+
+    /* ===== MEAT JUICE HOUSE ADS ===== */
+
+
+  /* ---------- Banner shell (120x600 skyscraper) ---------- */
+  .ad-banner {
+    position: relative; width: 120px; height: 600px; margin: 0 auto;
+    line-height: normal; text-align: left;
+    background: #111; border: 2px solid #ff3333;
+    overflow: hidden; z-index: 1000;
+    font-family: 'Courier New', Courier, monospace;
+    box-shadow: 0 0 15px rgba(255, 51, 51, 0.2);
+    user-select: none; -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    cursor: crosshair; /* replaced by JS with a crosshair image */
+  }
+
+  .ad-tag {
+    position: absolute; top: 2px; right: 4px; z-index: 5;
+    font-size: 8px; color: #555; letter-spacing: 0.08em; pointer-events: none;
+  }
+
+  .ad-scene { width: 100%; height: 100%; transition: opacity 0.3s ease-in-out; }
+  .scene-fill {
+    width: 100%; height: 100%; box-sizing: border-box;
+    display: flex; flex-direction: column; align-items: center;
+    justify-content: space-between; text-align: center; padding: 14px 6px 10px;
+  }
+  .grp { display: flex; flex-direction: column; align-items: center; width: 100%; }
+
+  /* ---------- Shared text ---------- */
+  .ad-title {
+    color: #ff3333; font-size: 24px; font-weight: bold; text-transform: uppercase;
+    margin-bottom: 16px; text-shadow: 2px 2px 0 #000; line-height: 1.1;
+  }
+  .ad-subtitle {
+    color: #fff; font-size: 14px; font-weight: bold; text-transform: uppercase;
+    margin-bottom: 12px; background: #ff3333; padding: 4px; width: 100%; box-sizing: border-box;
+  }
+  .flavor-text {
+    color: #00ff41; font-size: 18px; font-weight: bold;
+    animation: flash 1s infinite alternate;
+  }
+  .fine { color: #777; font-size: 9px; line-height: 1.3; }
+
+  /* ---------- Grinder + Can ---------- */
+  .machine { --goop: #b3261e; display: flex; flex-direction: column; align-items: center; }
+
+  .grinder { position: relative; width: 90px; height: 108px; }
+  .hopper {
+    position: absolute; top: 0; left: 0; width: 90px; height: 52px;
+    background: linear-gradient(to right, #666, #bbb, #666);
+    clip-path: polygon(0 0, 100% 0, 78% 100%, 22% 100%);
+  }
+  .hopper::after {           /* dark opening */
+    content: ""; position: absolute; left: 6px; right: 6px; top: 0; height: 10px;
+    background: #1a1a1a; border-radius: 0 0 50% 50%;
+  }
+  .g-body {
+    position: absolute; top: 52px; left: 10px; width: 70px; height: 40px;
+    background: linear-gradient(#777, #444); border: 2px solid #222; border-radius: 4px;
+    display: flex; align-items: center; justify-content: center;
+    animation: jig 0.15s linear 36;
+  }
+  .g-text { color: #ff3333; font-size: 11px; font-weight: bold; letter-spacing: 1px; }
+  .gear { position: absolute; right: -16px; top: 6px; font-size: 20px; animation: spin 0.8s linear 7; }
+  .spout {
+    position: absolute; top: 92px; left: 37px; width: 16px; height: 16px;
+    background: linear-gradient(to right, #555, #aaa, #555); border-radius: 0 0 4px 4px;
+  }
+  .meat-bit {
+    position: absolute; top: -48px; font-size: 22px; z-index: 3; pointer-events: none;
+    animation: into 0.9s linear 6;
+  }
+  .meat-bit { opacity: 0; }
+
+  .pipe {
+    width: 8px; height: 30px; margin-top: -2px;
+    background: repeating-linear-gradient(to bottom, var(--goop) 0 6px, rgba(255,255,255,0.3) 6px 8px);
+    background-size: 100% 8px;
+    animation: drip 0.25s linear infinite, streamfade 5.5s linear forwards;
+  }
+
+  .can-container { position: relative; width: 80px; height: 205px; }
+  .can {
+    width: 100%; height: 100%; position: relative;
+    background: linear-gradient(to right, #888, #ccc, #888);
+    border-radius: 6px; border: 2px solid #555; box-sizing: border-box;
+    box-shadow: inset 0 14px 0 rgba(255,255,255,0.4), inset 0 -10px 0 rgba(0,0,0,0.3);
+  }
+  .can.hit { animation: can-shake 0.25s linear; }
+  .can-window {
+    position: absolute; left: 11px; right: 11px; top: 18px; bottom: 34px;
+    background: #0b0b0b; border: 2px solid #444; border-radius: 3px; overflow: hidden;
+  }
+  .goop {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 0; overflow: hidden;
+    background: linear-gradient(to right, var(--goop), color-mix(in srgb, var(--goop) 70%, #fff 30%) 45%, var(--goop));
+    animation: fill 5.5s ease-in-out forwards;
+  }
+  .goop::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: rgba(255,255,255,0.4); }
+  .can-container.full .goop { animation: none; height: 90%; }
+  .bub {
+    position: absolute; bottom: 4px; width: 5px; height: 5px; border-radius: 50%;
+    background: rgba(255,255,255,0.45); animation: bubrise 1.4s linear infinite;
+  }
+  .b1 { left: 20%; } .b2 { left: 55%; animation-delay: 0.4s; } .b3 { left: 78%; animation-delay: 0.9s; }
+  .can-label {
+    position: absolute; left: 0; right: 0; bottom: 7px;
+    background: #ff3333; color: #fff; font-size: 9px; font-weight: bold;
+    text-align: center; padding: 4px 0; letter-spacing: 1px; white-space: nowrap;
+  }
+
+  /* ---------- Buttons ---------- */
+  .ad-btn {
+    display: inline-block; background: #ffff00; color: #000; font-weight: bold;
+    font-size: 11px; padding: 6px 8px; text-decoration: none;
+    text-transform: uppercase; border: 2px solid #000; cursor: pointer;
+    box-shadow: 2px 2px 0 #ff3333;
+  }
+  .ad-btn:hover { background: #fff; color: #000; }
+  .ad-btn.green { background: #33ff00; box-shadow: 2px 2px 0 #004d00; }
+
+  /* ---------- Bullet holes + burst bits ---------- */
+  .hole {
+    position: absolute; width: 22px; height: 22px; margin: -11px 0 0 -11px;
+    border-radius: 50%; pointer-events: none; z-index: 20;
+    background: radial-gradient(circle, #000 0 28%, #1a1a1a 30% 44%, rgba(0,0,0,0) 72%);
+  }
+  .hole::before, .hole::after {
+    content: ""; position: absolute; left: 50%; top: 50%;
+    width: 30px; height: 1px; background: rgba(255,255,255,0.55);
+    transform: translate(-50%, -50%) rotate(var(--rot, 20deg));
+  }
+  .hole::after { transform: translate(-50%, -50%) rotate(calc(var(--rot, 20deg) + 70deg)); width: 22px; }
+  .bit { position: absolute; z-index: 30; pointer-events: none; font-size: 16px; }
+
+  /* ---------- Scene: Photo Blaster ---------- */
+  .pb-scene { background: radial-gradient(circle at 50% 35%, #5a2a00, #000 70%); }
+  .pb-logo { font-size: 22px; font-weight: bold; color: #ddd; text-shadow: 2px 2px 0 #000; line-height: 1; }
+  .pb-logo b { display: block; color: #ff8a00; font-size: 25px; }
+  .pb-art { font-size: 38px; margin: 14px 0 6px; animation: shake 0.4s infinite; }
+  .pb-tag { color: #ffd77f; font-size: 11px; margin-bottom: 12px; }
+
+  /* ---------- Scene: Video Blaster ---------- */
+  .vb-scene { background: #000; }
+  .vb-title { color: #33ff00; font-size: 15px; font-weight: bold; text-shadow: 0 0 6px #33ff00; margin: 4px 0 8px; }
+  .bits-window { flex: 1; min-height: 0; margin: 4px 0; overflow: hidden; width: 100%; position: relative; border: 1px solid #124d00; }
+  .bits-roll {
+    color: #33ff00; font-size: 14px; line-height: 1.25; letter-spacing: 0.3em;
+    text-shadow: 0 0 4px #33ff00; word-break: break-all; animation: roll 8s linear infinite;
+  }
+  .vb-soon { color: #ff3333; font-size: 12px; font-weight: bold; margin: 10px 0 4px; animation: flash 0.7s infinite alternate; }
+
+  /* ---------- Scene: Around the Moon ---------- */
+  .moon-scene { background: linear-gradient(#000, #0a1030); }
+  .moon {
+    width: 70px; height: 70px; border-radius: 50%; margin: 6px 0 10px; position: relative;
+    background:
+      radial-gradient(circle at 30% 30%, #fff, #bbb 55%, #777);
+    box-shadow: 0 0 18px rgba(255,255,255,0.35);
+  }
+  .moon::before, .moon::after { content:""; position:absolute; border-radius:50%; background: rgba(0,0,0,0.18); }
+  .moon::before { width: 16px; height: 16px; left: 14px; top: 38px; }
+  .moon::after  { width: 10px; height: 10px; left: 42px; top: 20px; }
+  .orbit {
+    position: absolute; left: 50%; top: 50%; width: 94px; height: 94px; margin: -47px 0 0 -47px;
+    animation: spin 5s linear infinite;
+  }
+  .orbit span { position: absolute; top: -6px; left: 42px; font-size: 12px; }
+  .moon-title { color: #fff; font-size: 16px; font-weight: bold; line-height: 1.15; text-transform: uppercase; margin-bottom: 8px; }
+  .moon-sub { color: #9ab; font-size: 10px; line-height: 1.35; margin-bottom: 8px; }
+
+  /* ---------- Scene: Tip Jar ---------- */
+  .tip-scene { background: linear-gradient(#001a00, #000); }
+  .tip-big { font-size: 40px; margin: 8px 0; }
+
+  /* ---------- Scene: Testimonial ---------- */
+  .quote { color: #eee; font-size: 12px; line-height: 1.4; font-style: italic; margin: 10px 0 6px; }
+  .quote-by { color: #ff3333; font-size: 11px; font-weight: bold; }
+  .stars { color: #ffd700; font-size: 16px; letter-spacing: 1px; }
+
+  /* ---------- Scene: Your Ad Here ---------- */
+  .blink-border { border: 2px dashed #ffff00; animation: flash-border 0.5s infinite alternate; background: #000; }
+  .ad-email { color: #00ff41; font-size: 11px; white-space: nowrap; margin: 6px 0; text-decoration: none; display: block; line-height: 1.3; }
+  .ad-email:hover { color: #fff; }
+
+  /* ---------- Keyframes ---------- */
+  @keyframes flash { 0% { opacity: 1; color: #00ff41; } 100% { opacity: 0.5; color: #fff; } }
+  @keyframes pulse-can {
+    0% { transform: scale(1); }
+    100% { transform: scale(1.05);
+      box-shadow: inset 0 20px 0 rgba(255,255,255,0.4), inset 0 -10px 0 rgba(0,0,0,0.3), 0 0 20px rgba(255,51,51,0.6); }
+  }
+  @keyframes can-shake {
+    0% { transform: translateX(0) rotate(0); } 25% { transform: translateX(-4px) rotate(-3deg); }
+    50% { transform: translateX(4px) rotate(3deg); } 100% { transform: translateX(0) rotate(0); }
+  }
+  @keyframes into {
+    0%   { top: -48px; opacity: 1; transform: scale(1) rotate(0deg); }
+    80%  { top: 16px;  opacity: 1; transform: scale(0.55) rotate(180deg); }
+    100% { top: 24px;  opacity: 0; transform: scale(0.2) rotate(240deg); }
+  }
+  @keyframes fill { from { height: 0; } to { height: 90%; } }
+  @keyframes drip { to { background-position: 0 8px; } }
+  @keyframes streamfade { 0%, 94% { opacity: 1; } 100% { opacity: 0; } }
+  @keyframes bubrise { 0% { transform: translateY(0); opacity: 0; } 20% { opacity: 0.8; } 100% { transform: translateY(-70px); opacity: 0; } }
+  @keyframes jig { 0%,100% { transform: translate(0,0); } 50% { transform: translate(1px,-1px); } }
+  @keyframes flash-border { 0% { border-color: #ffff00; } 100% { border-color: #000; } }
+  @keyframes shake { 0%,100% { transform: translate(0,0); } 25% { transform: translate(-2px,1px); } 75% { transform: translate(2px,-1px); } }
+  @keyframes roll { from { transform: translateY(0); } to { transform: translateY(-50%); } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ad-banner *, .ad-banner *::before, .ad-banner *::after { animation: none !important; }
+    .meat-bit, .pipe { display: none; }
+    .goop { height: 90% !important; }
+  }
+
 
     /* MAIN */
     main {
       max-width: 1100px;
       width: 100%;
-      margin: 0 auto;
+      margin: 0;
       padding: 60px 24px;
     }
 
@@ -290,8 +499,6 @@
       }
     }
   </style>
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3377652388961369"
-          crossorigin="anonymous"></script>
 </head>
 
 <body>
@@ -310,16 +517,10 @@
 
   <!-- LEFT AD RAIL -->
   <div class="ad-rail" id="ad-rail-left">
-    <!-- sky scrapper 02 -->
-    <ins class="adsbygoogle"
-         style="display:block"
-         data-ad-client="ca-pub-3377652388961369"
-         data-ad-slot="3516292884"
-         data-ad-format="auto"
-         data-full-width-responsive="true"></ins>
-    <script>
-      (adsbygoogle = window.adsbygoogle || []).push({});
-    </script>
+    <div class="ad-banner" id="ad-left" aria-label="Advertisement (parody)">
+      <div class="ad-tag">AD</div>
+      <div class="ad-scene" id="scene-left"></div>
+    </div>
   </div>
 
   <main>
@@ -400,16 +601,10 @@
 
   <!-- RIGHT AD RAIL -->
   <div class="ad-rail" id="ad-rail-right">
-    <!-- sky scrapper 02 (same unit, reused) -->
-    <ins class="adsbygoogle"
-         style="display:block"
-         data-ad-client="ca-pub-3377652388961369"
-         data-ad-slot="3516292884"
-         data-ad-format="auto"
-         data-full-width-responsive="true"></ins>
-    <script>
-      (adsbygoogle = window.adsbygoogle || []).push({});
-    </script>
+    <div class="ad-banner" id="ad-right" aria-label="Advertisement (parody)">
+      <div class="ad-tag">AD</div>
+      <div class="ad-scene" id="scene-right"></div>
+    </div>
   </div>
 
 </div>
@@ -591,6 +786,255 @@
   } else {
     running = true; loop();
   }
+})();
+</script>
+
+<script>
+(function () {
+  // ===== EDIT ME: where the buttons go =====
+  const LINKS = {
+    photoBlaster: '#games',
+    tipJar:       'buy/buy.html',
+    book:         'https://www.amazon.com/dp/B0H6KJGKZ2',   // Around the Moon in a Day (KDP paperback)
+    mail:         'mailto:support@stillwild.land?subject=Ad%20space%20on%20Running%20Monkey%20Games'
+  };
+  const lnk = u => /^https?:/.test(u) ? `href="${u}" target="_blank" rel="noopener"` : `href="${u}"`;
+
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+
+  // ===== Gag copy =====
+  const FINE_PRINT = [
+    '100% REAL MEAT*<br>*probably',
+    'MAY CONTAIN<br>MEAT',
+    'NOT EVALUATED<br>BY ANYONE',
+    'SHAKE WELL.<br>OR DON\u2019T.',
+    'BEST BEFORE:<br>YES',
+    'SERVING SIZE:<br>ONE (1) CAN',
+    'WARNING: CAN<br>CONTAINS CAN'
+  ];
+  const TESTIMONIALS = [
+    ['\u201CI can\u2019t feel my hands. 10/10.\u201D', 'Gary, Ohio'],
+    ['\u201CMy dog left. Worth it.\u201D', 'Dana P.'],
+    ['\u201CTastes like a Tuesday.\u201D', 'Anonymous'],
+    ['\u201CThe can was louder than the juice.\u201D', 'Steve'],
+    ['\u201CI have questions. I also have more cans.\u201D', 'Linda M.']
+  ];
+
+  // ===== Building blocks =====
+  function canHTML(emoji, full, labelStyle) {
+    return `
+      <div class="can-container ${full ? 'full' : ''}" data-emoji="${emoji}">
+        <div class="can">
+          <div class="can-window"><div class="goop"><i class="bub b1"></i><i class="bub b2"></i><i class="bub b3"></i></div></div>
+          <div class="can-label" style="${labelStyle || ''}">MEAT JUICE</div>
+        </div>
+      </div>`;
+  }
+
+  function grinderHTML(emoji) {
+    const meats = [0, 0.3, 0.6].map((d, i) =>
+      `<div class="meat-bit" style="left:${[14, 36, 56][i]}px;animation-delay:${d}s;">${emoji}</div>`).join('');
+    return `
+      <div class="grinder">
+        ${meats}
+        <div class="hopper"></div>
+        <div class="g-body"><span class="g-text">GRIND</span><span class="gear">\u2699\uFE0F</span></div>
+        <div class="spout"></div>
+      </div>
+      <div class="pipe"></div>`;
+  }
+
+  function meatScene(o) {
+    return `
+      <div class="scene-fill">
+        <div class="grp">
+          <div class="ad-title">MEAT<br>JUICE</div>
+          <div class="ad-subtitle" style="${o.subStyle || ''}">${o.sub}</div>
+          <div class="flavor-text" style="${o.flavorStyle || ''}">${o.flavor}</div>
+        </div>
+        <div class="machine" style="--goop:${o.goop};">
+          ${grinderHTML(o.emoji)}
+          ${canHTML(o.emoji, false, o.labelStyle)}
+        </div>
+        <div class="fine">${o.fine || pick(FINE_PRINT)}</div>
+      </div>`;
+  }
+
+  // ===== Scenes (functions, so random copy changes each time) =====
+  const scenes = {
+    chicken: () => meatScene({ sub: 'Now Available in:', flavor: 'CHICKEN', emoji: '\uD83D\uDC14', goop: '#e0a030' }),
+    horse: () => meatScene({
+      sub: 'NEW FLAVOR!', flavor: 'HORSE', emoji: '\uD83D\uDC34', goop: '#7a2f12',
+      subStyle: 'background:#000;color:#ff3333;border:1px solid #ff3333;',
+      flavorStyle: 'color:#ff3333;', labelStyle: 'background:#000;color:#ff3333;',
+      fine: 'TASTES LIKE<br>VICTORY'
+    }),
+    moose: () => meatScene({ sub: 'LIMITED RUN', flavor: 'MOOSE', emoji: '\uD83E\uDECE', goop: '#5b4426',
+      subStyle: 'background:#0a3d0a;', flavorStyle: 'color:#ffd77f;' }),
+    pigeon: () => meatScene({ sub: 'CITY BLEND', flavor: 'PIGEON', emoji: '\uD83D\uDD4A\uFE0F', goop: '#8a93a6',
+      subStyle: 'background:#334;', flavorStyle: 'color:#9cf;', fine: 'SOURCED LOCALLY.<br>VERY.' }),
+    turkey: () => meatScene({ sub: 'HOLIDAY SPECIAL', flavor: 'TURKEY', emoji: '\uD83E\uDD83', goop: '#c8671b',
+      subStyle: 'background:#a35200;', flavorStyle: 'color:#ffb347;', fine: 'GRAVY NOT<br>INCLUDED' }),
+
+    testimonial: () => {
+      const [q, by] = pick(TESTIMONIALS);
+      return `
+        <div class="scene-fill">
+          <div class="grp">
+            <div class="ad-title" style="font-size:20px;">MEAT<br>JUICE</div>
+            <div class="stars">\u2605\u2605\u2605\u2605\u2605</div>
+            <div class="quote">${q}</div>
+            <div class="quote-by">\u2014 ${by}</div>
+          </div>
+          <div class="machine" style="--goop:#b3261e;">${canHTML('\uD83E\uDD69', true)}</div>
+          <div class="fine">${pick(FINE_PRINT)}</div>
+        </div>`;
+    },
+
+    photoBlaster: () => `
+      <div class="scene-fill pb-scene">
+        <div class="pb-logo">PHOTO<b>BLASTER</b></div>
+        <div>
+          <div class="pb-art">\uD83D\uDCF8\uD83D\uDCA5</div>
+          <div class="pb-tag">Snap a photo.<br>Blow it up.</div>
+        </div>
+        <div class="pb-tag" style="line-height:1.8;">SNIPER<br>SHOTGUN<br>MACHINE GUN<br>RPG<br>FLAMETHROWER</div>
+        <div style="font-size:34px;">\uD83D\uDC12</div>
+        <div>
+          <div class="pb-tag">Now on iPhone<br>&amp; iPad!</div>
+          <a class="ad-btn" ${lnk(LINKS.photoBlaster)}>PLAY NOW</a>
+        </div>
+        <div class="fine">RUNNING MONKEY<br>GAMES\u2122</div>
+      </div>`,
+
+    videoBlaster: () => {
+      const line = () => Array.from({ length: 56 }, () => Math.round(Math.random())).join('');
+      const roll = Array.from({ length: 24 }, line).join(' ');
+      return `
+        <div class="scene-fill vb-scene">
+          <div class="vb-title">VIDEOBLASTER</div>
+          <div class="bits-window"><div class="bits-roll">${roll} ${roll}</div></div>
+          <div class="vb-soon">COMING SOON</div>
+          <div class="fine" style="color:#2a8a00;">BUILDING CODE LIVE<br>ONE BIT AT A TIME</div>
+        </div>`;
+    },
+
+    moon: () => `
+      <div class="scene-fill moon-scene">
+        <div style="position:relative;margin-top:30px;">
+          <div class="moon"></div>
+          <div class="orbit"><span>\uD83D\uDE80</span></div>
+        </div>
+        <div class="moon-title">Around the Moon in a Day</div>
+        <div class="moon-sub">A race to build a lander that can circle the Moon in one day.</div>
+        <div class="moon-sub" style="color:#fff;">Hard sci-fi by<br>Michael Jayne</div>
+        <a class="ad-btn green" ${lnk(LINKS.book)}>READ IT</a>
+        <div class="fine" style="color:#667;">STILL WILD<br>PUBLISHING</div>
+      </div>`,
+
+    tipJar: () => `
+      <div class="scene-fill tip-scene">
+        <div class="ad-title" style="color:#33ff00;font-size:20px;">LOVE THE<br>GAME?</div>
+        <div class="tip-big">\uD83D\uDC12</div>
+        <div class="quote" style="font-style:normal;color:#cfc;">Toss the monkey a tip.<br>He likes bananas.</div>
+        <div class="tip-big">\uD83C\uDF4C</div>
+        <a class="ad-btn green" ${lnk(LINKS.tipJar)}>TIP JAR</a>
+        <div class="fine" style="color:#2a8a00;">THE MONKEY<br>THANKS YOU</div>
+      </div>`,
+
+    yourAd: () => `
+      <div class="scene-fill blink-border" style="justify-content:space-around;">
+        <div class="ad-title" style="color:#ffff00;font-size:20px;margin:0;">YOUR AD<br>HERE</div>
+        <div style="font-size:40px;">\uD83D\uDCE2</div>
+        <div class="flavor-text" style="font-size:14px;color:#fff;background:#ff3333;padding:5px;">CONTACT US TODAY!</div>
+        <a class="ad-email" href="${LINKS.mail}">support@<br>stillwild.land</a>
+        <div class="pb-tag" style="margin:0;">WE ACCEPT:<br>CASH<br>SNACKS<br>BANANAS</div>
+        <div class="fine" style="color:#999;margin:0;">ADS SOLD: 0<br>SPACE AVAILABLE</div>
+      </div>`
+  };
+
+  // ===== Which scenes each side cycles =====
+  const adConfig = {
+    left:  { id: 'scene-left',  interval: 7000,
+             scenes: ['chicken', 'photoBlaster', 'moose', 'yourAd', 'testimonial', 'videoBlaster', 'tipJar', 'pigeon'] },
+    right: { id: 'scene-right', interval: 9000,
+             scenes: ['horse', 'moon', 'turkey', 'tipJar', 'photoBlaster', 'testimonial', 'yourAd', 'videoBlaster'] }
+  };
+
+  // ===== Crosshair cursor (inline SVG) =====
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="#ff3333" stroke-width="2">' +
+              '<circle cx="16" cy="16" r="9"/><path d="M16 1v9M16 22v9M1 16h9M22 16h9"/><circle cx="16" cy="16" r="1" fill="#ff3333"/></svg>';
+  const cursor = 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '") 16 16, crosshair';
+
+  // ===== Shooting =====
+  function addHole(banner, x, y) {
+    const h = document.createElement('div');
+    h.className = 'hole';
+    h.style.left = x + 'px'; h.style.top = y + 'px';
+    h.style.setProperty('--rot', Math.floor(Math.random() * 90) + 'deg');
+    banner.appendChild(h);
+    const holes = banner.querySelectorAll('.hole');
+    if (holes.length > 14) holes[0].remove();
+  }
+
+  function burst(banner, x, y, emoji) {
+    if (reduceMotion) return;
+    for (let i = 0; i < 10; i++) {
+      const b = document.createElement('span');
+      b.className = 'bit'; b.textContent = emoji;
+      b.style.left = x + 'px'; b.style.top = y + 'px';
+      banner.appendChild(b);
+      const a = Math.random() * Math.PI * 2, d = 30 + Math.random() * 60;
+      const anim = b.animate([
+        { transform: 'translate(0,0) scale(1) rotate(0deg)', opacity: 1 },
+        { transform: `translate(${Math.cos(a) * d}px,${Math.sin(a) * d + 30}px) scale(0.3) rotate(${Math.random() * 540}deg)`, opacity: 0 }
+      ], { duration: 600 + Math.random() * 500, easing: 'cubic-bezier(.2,.8,.4,1)' });
+      anim.onfinish = () => b.remove();
+    }
+  }
+
+  function setupShooting(banner) {
+    banner.style.cursor = cursor;
+    banner.addEventListener('pointerdown', function (e) {
+      if (e.target.closest('a')) return;               // let links work
+      const r = banner.getBoundingClientRect();
+      const x = e.clientX - r.left - 2, y = e.clientY - r.top - 2; // minus border
+      addHole(banner, x, y);
+      const can = e.target.closest('.can');
+      if (can) {
+        can.classList.remove('hit'); void can.offsetWidth; can.classList.add('hit');
+        const holder = can.closest('.can-container');
+        burst(banner, x, y, (holder && holder.dataset.emoji) || '\uD83E\uDD69');
+      }
+    });
+  }
+
+  // ===== Cycler =====
+  function runAdCycle(side) {
+    const cfg = adConfig[side];
+    const container = document.getElementById(cfg.id);
+    const banner = container.parentElement;
+    let i = Math.floor(Math.random() * cfg.scenes.length);
+    setupShooting(banner);
+
+    function show() {
+      if (document.hidden || !banner.offsetParent) return;   // pause when tab hidden or rail not shown
+      container.style.opacity = 0;
+      setTimeout(function () {
+        banner.querySelectorAll('.hole, .bit').forEach(n => n.remove());
+        container.innerHTML = scenes[cfg.scenes[i]]();
+        container.style.opacity = 1;
+        i = (i + 1) % cfg.scenes.length;
+      }, 300);
+    }
+    show();
+    setInterval(show, cfg.interval);
+    window.addEventListener('resize', function () { if (!container.innerHTML) show(); });
+  }
+
+  runAdCycle('left');
+  runAdCycle('right');
 })();
 </script>
 
