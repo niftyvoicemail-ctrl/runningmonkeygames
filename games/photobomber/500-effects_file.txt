@@ -11,7 +11,7 @@ EFFECTS_TYPES (500-effects_file.txt)
        fire_frame_time: 0.06 second
        fire_then_black: true
    delay_fire_to_black: 0.04 second
-      chance_to_spread: 2% per second 
+      chance_to_spread: 50% per second 
          digital_smoke: true
 wind_effects_direction: true
  map_effects_direction: true - burns adjacent pixles +/ 5% brightness

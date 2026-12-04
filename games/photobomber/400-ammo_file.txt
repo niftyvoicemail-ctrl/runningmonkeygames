@@ -2,7 +2,7 @@
 AMMO TYPES   (400-ammo_file.txt)
 ================================================================================================
       bullet01: armor peiricing
-	  	  icon: 401-armer_peiricing_icon.png
+	  	  icon: code
         damage: 3 hit 0 splash
  splash effect: 1 pixel ~ 3'
   bullet speed: 3,000'/s
@@ -23,7 +23,7 @@ void      GM02: yes
 	 upgrade01: 2(X) 3(X) 4(X) more damage and crew killed
 ================================================================================================
       bullet02: fragmentation-proximity
-	  	  icon: 402-fragmentation_icon.png
+	  	  icon: code
         damage: 1 hit 1 splash
  splash effect: 6 pixel ~ 12'
   bullet speed: 3,000'/s
@@ -43,7 +43,7 @@ void      GM02: yes
 	 upgrade01: 2(X) 3(X) 4(X) bigger splash and bigger hole
 ================================================================================================
       bullet03: incendiary bullets
-	  	  icon: bullet03 icon.png
+	  	  icon: code
         damage: 1 hit 1 splash
  splash effect: 3 pixel ~ 18'
   bullet speed: 3,000'/s
@@ -69,7 +69,7 @@ void      GM02: yes
 SHELLS
 ================================================================================================
 	   shell01: armor peiricing
-	  	  icon: 411-shell_armer_peiricing_icon.png
+	  	  icon: code
         damage: 50 hit 5 splash
  splash effect: 30 pixel ~ 20'
    shell speed: 3000'/s
@@ -93,7 +93,7 @@ void      GM02: yes
 	 upgrade01: 2(X) 3(X) 4(X) more damage and crew killed
 ================================================================================================
 	   shell02: fragmentation-proximity
-	  	  icon: 412-shell_fragmentation_icon.png
+	  	  icon: code
         damage: 20 hit 10 splash
  splash effect: 60 pixel ~ 40'
    shell speed: 3000'/s
@@ -101,7 +101,7 @@ void      GM02: yes
   damage delay: 10 seconds
    dust damage: true
      dust size: 70 pixel
-     dust time: 70 seconds
+     dust time: 30 seconds
   flash damage: true 
     flash time: 0.09 second 
     flash size: 60 pixel	
@@ -116,7 +116,7 @@ void      GM02: yes
 	 upgrade01: 2(X) 3(X) 4(X) bigger splash and bigger hole
 ================================================================================================
 	   shell03: incendiary
-	  	  icon: 413-shell_incendiary_icon.png
+	  	  icon: code
         damage: 20 hit 10 splash
  splash effect: 30 pixel ~ 20'
    shell speed: 3000'/s
@@ -142,7 +142,7 @@ void      GM02: yes
 BOMBS
 ================================================================================================
 	    BOMB01: high explosive
-	  	  icon: 421-bomb_high-explosive_icon.png
+	  	  icon: code
         damage: 50 hit 30 splash
  splash effect: 60 pixel ~ 40'
     bomb speed: 1 G exceleration
@@ -150,7 +150,7 @@ BOMBS
   damage delay: 60 seconds
    dust damage: true
      dust size: 70 pixel
-     dust time: 70 seconds
+     dust time: 40 seconds
   flash damage: true 
     flash time: 0.15 second 
     flash size: 60 pixel
@@ -165,7 +165,7 @@ void      GM02: no
 	   upgrade01: 2(X) 3(X) 4(X) more damage and higher chance to kill crew
 ================================================================================================
 	    BOMB02: thermobaric
-	  	  icon: 422-bomb_thermobaric_ico.png
+	  	  icon: code
         damage: 10 hit 10 splash
  splash effect: 100 pixel ~ 66'
     bomb speed: 1 G exceleration
@@ -173,7 +173,7 @@ void      GM02: no
   damage delay: 60 seconds
    dust damage: true
      dust size: 110 pixel
-     dust time: 110 seconds
+     dust time: 50 seconds
   flash damage: true 
     flash time: 0.2 second 
     flash size: 100 pixel
@@ -188,7 +188,7 @@ void      GM02: no
 	 upgrade01: 2(X) 3(X) 4(X) bigger splash and higher chance to kill solders in shelter
 ================================================================================================
 	    BOMB03: cluster
-	  	  icon: 423-bomb_cluster_ico.png
+	  	  icon: code
         damage: 0 hit 0 splash
  splash effect: 100 pixel ~ 66'
     bomb speed: 1 G exceleration

@@ -35,6 +35,7 @@ CR5 = Energy expenditure
 CREEP_TYPES (200-creep_file)
 ================================================================================================
        creep01: solder
+	creep-type: troop
             hp: 1
 		energy: 4 ~ seconds at max speed
 	  recovery: 1 ~ per sec at rest
@@ -43,7 +44,7 @@ CREEP_TYPES (200-creep_file)
         points: 1
     spawn rate: 1 second
   spawn points: 4
-          size: 2 x 1 pixles  ~ 6'x 3' equil
+          size: 1 x 2 pixles  ~ 6'x 3' equil
            CR2: 9
 		   CR1: 9
 		   CR3: 9
@@ -52,9 +53,10 @@ CREEP_TYPES (200-creep_file)
 		  GM01: yes Image: code
 void      GM02: yes Image: code
 	      GM03: no
-	   ability: dig trench when no better place to go - shelter - 50% black on creep map & 7% darker on image
+	   ability: default-01, digger, dig holes for shelter - 50% black on creep map & 7% darker on image
 ================================================================================================
        creep02: Camander
+	creep-type: troop
             hp: 1
 		energy: 5 ~ seconds at max speed
       recovery: 1 ~ per sec at rest
@@ -63,7 +65,7 @@ void      GM02: yes Image: code
         points: 2
     spawn rate: 5 seconds
   spawn points: 4
-          size: 2 x 1 pixles  ~ 6' x 3' equil
+          size: 1 x 2 pixles  ~ 6' x 3' equil
            CR2: 9
 		   CR1: 9
 		   CR3: 8
@@ -72,9 +74,10 @@ void      GM02: yes Image: code
 		  GM01: yes Image: code
 void      GM02: yes Image: code
 	      GM03: no
-	   ability: can give there stats to near by solders; spawns with creep01
+	   ability: default-02, insperation, can give there stats to near by solders; spawns with creep01
 ================================================================================================
-       creep03: ATV Vehicle + 1 Solder
+       creep03: ATV
+	creep-type: vehicle
             hp: 3
      max speed: 33 pixel/s ~ 88'/s equil
 	fog of war: 200 pixles
@@ -90,9 +93,11 @@ void      GM02: yes Image: code
 		  GM01: yes Image: code
 void      GM02: yes Image: code
 	      GM03: no
-	   ability: can spawn 1 solder when damaged
+	   vehicle: 1 crew
+	   ability: default-03, crew inside, can spawn solder when destroid
 ================================================================================================
-       creep04: Jeep Vehicle + 4 Solders
+       creep04: Jeep
+	creep-type: vehicle
             hp: 12
      max speed: 22 pixel/s ~ 58'/s equil
       recovery: 0
@@ -100,7 +105,7 @@ void      GM02: yes Image: code
         points: 8
     spawn rate: 10 seconds
   spawn points: 2
-          size: 3 x 4 pixles  ~ 9' x 12' equil
+          size: 4 x 3 pixles  ~ 9' x 12' equil
            CR2: 9
 		   CR5: 7
 		   CR3: 6
@@ -109,9 +114,11 @@ void      GM02: yes Image: code
 		  GM01: yes Image: code
 void      GM02: yes Image: code
 	      GM03: no
-	   ability: can spawn 4 solders when damaged
+	   vehicle: 4 crew
+	   ability: default-03, crew inside, can spawn solder when destroid
 ================================================================================================
-       creep05: M35-2.5-ton Vehicle + 2 Solders
+       creep05: M35-2.5-ton
+	creep-type: vehicle
             hp: 24
      max speed: 22 pixel/s ~ 58'/s equil
       recovery: 0
@@ -119,7 +126,7 @@ void      GM02: yes Image: code
         points: 10
     spawn rate: 10 seconds
   spawn points: 2
-          size: 3 x 8 pixles  ~ 9' x 22' equil
+          size: 8 x 3 pixles  ~ 9' x 22' equil
            CR2: 9
 		   CR5: 8
 		   CR3: 8 
@@ -128,9 +135,11 @@ void      GM02: yes Image: code
 		  GM01: yes Image: code
 void      GM02: yes Image: code
 	      GM03: no
-	   ability: can spawn 2 solders when damaged
+	   vehicle: 2 crew
+	   ability: default-03, crew inside, can spawn solder when destroid
 ================================================================================================
-       creep06: T-26-tank Vehicle + 3 Solders
+       creep06: T-26-tank
+	creep-type: vehicle
             hp: 40
      max speed: 15 pixel/s ~ 44'/s equil
       recovery: 0
@@ -138,7 +147,7 @@ void      GM02: yes Image: code
         points: 20
     spawn rate: 20 seconds
   spawn points: 2
-          size: 3 x 5 pixles  ~ 9' x 15' equil
+          size: 5 x 3 pixles  ~ 9' x 15' equil
            CR2: 9
 		   CR5: 8
 		   CR3: 8 
@@ -147,9 +156,11 @@ void      GM02: yes Image: code
 		  GM01: yes Image: code
 void      GM02: yes Image: code
 	      GM03: no
-	   ability: can spawn 3 solders when damaged
+	   vehicle: 3 crew
+	   ability: default-03, crew inside, can spawn solder when destroid
 ================================================================================================
        creep07: Paratrooper
+	creep-type: troop
             hp: 1
      max speed: 8 pixel/s ~ 6'/s equil
 	fog of war: 150 pixles
@@ -167,7 +178,8 @@ void      GM02: yes Image: code
 void      GM02: no 
 	      GM03: yes Image: code
 ================================================================================================
-       creep08: Biplane Vehicle + 2 Paratrooper
+       creep08: Biplane
+	creep-type: vehicle
             hp: 3
 	 max speed: 52 pixel/s ~ 140'/s equil
       recovery: 0
@@ -175,7 +187,7 @@ void      GM02: no
         points: 10
     spawn rate: 5 seconds
   spawn points: 2
-          size: 7 x 8 pixles  ~ 21' x 24' equil
+          size: 8 x 7 pixles  ~ 21' x 24' equil
            CR2: 8
 		   CR5: 9
 		   CR3: 9
@@ -184,9 +196,11 @@ void      GM02: no
 		  GM01: no
 void      GM02: no
 	      GM03: yes Image: code
-	   ability: can spawn 2 Paratrooper when damaged
+	   vehicle: 2 crew
+	   ability: default-03, crew inside, can spawn paratrooper when destroid
 ================================================================================================
-       creep09: Mini-Blimp Vehicle + 2 Paratrooper
+       creep09: Mini-Blimp
+	creep-type: vehicle
             hp: 12
 	 max speed: 10 pixel/s ~ 140'/s equil
       recovery: 0
@@ -194,7 +208,7 @@ void      GM02: no
         points: 20
     spawn rate: 8 seconds
   spawn points: 2
-          size: 4 x 10 pixles  ~
+          size: 10 x 4 pixles  ~
            CR2: 8
 		   CR5: 9
 		   CR3: 9
@@ -203,9 +217,12 @@ void      GM02: no
 		  GM01: no
 void      GM02: no
 	      GM03: yes Image: code
-	   ability: can spawn 2 Paratrooper when damaged, only proximity fuse can damage
+	   vehicle: 2 crew
+	   ability: default-03, crew inside, can spawn paratrooper when destroid
+	   ability: default-04, soft-target, only proximity fuse can damage	
 ================================================================================================
-       creep10: Air-Ship Vehicle + 10 Paratrooper
+       creep10: Air-Ship
+	creep-type: vehicle
             hp: 30
 	 max speed: 10 pixel/s ~ 140'/s equil
       recovery: 0
@@ -213,7 +230,7 @@ void      GM02: no
         points: 30
     spawn rate: 10 seconds
   spawn points: 2
-          size: 8 x 20 pixles  ~
+          size: 20 x 28 pixles  ~
            CR2: 8
 		   CR5: 9
 		   CR3: 9
@@ -222,5 +239,7 @@ void      GM02: no
 		  GM01: no
 void      GM02: no
 	      GM03: yes Image: code
-	   ability: can spawn 10 Paratrooper when damaged, only proximity fuse can damage
+	   vehicle: 10 crew
+	   ability: default-03, crew inside, can spawn paratrooper when destroid
+       ability: default-04, soft-target, only proximity fuse can damage	   
 ================================================================================================
