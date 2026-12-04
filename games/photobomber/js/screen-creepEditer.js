@@ -2,537 +2,6 @@
 ==============================================================================
 SCREEN CREEP EDITOR
 ==============================================================================
-
-PURPOSE
-------------------------------------------------------------------------------
-
-Allows players to create, edit, save, import, export, and share
-custom creeps.
-
-Custom creeps become available during gameplay.
-
-All custom creeps are stored inside the current save file.
-
-==============================================================================
-SCREEN FLOW
-------------------------------------------------------------------------------
-
-screen-manager.js
-    |
-    +-- Creep Editor
-            |
-            v
-    screen-creepEditor.js
-            |
-            +-- Creep List
-            |
-            +-- Creep Editor
-            |
-            +-- Sprite Editor
-            |
-            +-- Import Creep
-            |
-            +-- Export Creep
-            |
-            +-- Save Creep
-            |
-            +-- Delete Creep
-            |
-            +-- Return To Main Hub
-
-==============================================================================
-EDITOR SECTIONS
-==============================================================================
-
-    Creep Information
-
-    Sprite Editor
-
-    Statistics
-
-    Behavior Rules
-
-    Abilities
-
-==============================================================================
-CREEP INFORMATION
-==============================================================================
-
-Creep ID
-
-    Randomly Generated
-
-Example
-
-    A7F2K9M8Q4
-
-    T8R3P1X5L9
-
-Purpose
-
-    Prevent duplicate creeps
-
-    Prevent imports overwriting local creeps
-
-    Allow community sharing
-
-    Anonymous by design
-
-No player information is stored.
-
-==============================================================================
-
-Creep Name
-
-    Soldier
-
-    Zombie
-
-    Ghost
-
-    Pumpkin Head
-
-==============================================================================
-
-SPRITE EDITOR
-==============================================================================
-
-Player may draw a custom sprite.
-
-Supported Sizes
-
-    8 x 8
-
-    16 x 16
-
-    32 x 32
-
-Tools
-
-    Pencil
-
-    Eraser
-
-    Fill
-
-    Color Picker
-
-Future
-
-    Copy
-
-    Paste
-
-    Mirror
-
-    Rotate
-
-==============================================================================
-
-STATISTICS
-==============================================================================
-
-Maximum HP
-
-Maximum Energy
-
-Energy Recovery
-
-Movement Speed
-
-Point Value
-
-Spawn Rate
-
-Maximum Spawn Count
-
-Sprite Width
-
-Sprite Height
-
-==============================================================================
-
-BEHAVIOR RULES
-==============================================================================
-
-Rules are evaluated from top to bottom.
-
-If a rule cannot execute,
-the next rule is evaluated.
-
-==============================================================================
-
-CR01
-Social Behavior
-
-    1 = Seeks Groups
-
-    5 = Neutral
-
-    9 = Avoids Groups
-
-==============================================================================
-
-CR02
-Fear Of Light
-
-    1 = Seeks Bright Areas
-
-    5 = Neutral
-
-    9 = Seeks Dark Areas
-
-==============================================================================
-
-CR03
-Danger Response
-
-    1 = Approaches Danger
-
-    5 = Neutral
-
-    9 = Flees Danger
-
-==============================================================================
-
-CR04
-Navigation Style
-
-    1 = Predictable
-
-    5 = Neutral
-
-    9 = Erratic
-
-==============================================================================
-
-CR05
-Energy Expenditure
-
-    1 = Conserves Energy
-
-    5 = Neutral
-
-    9 = Burns Energy
-
-==============================================================================
-
-ABILITIES
-==============================================================================
-
-None
-
-Explode On Death
-
-Leave Fire
-
-Leave Gas
-
-Split On Death
-
-Regenerate
-
-Spawn Helpers
-
-Additional abilities may be added later.
-
-==============================================================================
-
-IMPORT / EXPORT
-==============================================================================
-
-Custom creeps may be exported as plain text.
-
-Purpose
-
-    Easy Sharing
-
-    Discord
-
-    Twitter / X
-
-    Reddit
-
-    Forums
-
-    Email
-
-    Chat Rooms
-
-==============================================================================
-
-PHOTO BLASTER CREEP FILE FORMAT
-==============================================================================
-
-############################################################
-PHOTO BLASTER
-CUSTOM CREEP FILE
-VERSION 1
-############################################################
-
-ID=A7F2K9M8Q4
-
-NAME=Zombie Duck
-
-HP=3
-ENERGY=2
-RECOVERY=1
-
-SPEED=5
-
-POINTS=3
-
-SPAWN_RATE=2
-SPAWN_COUNT=10
-
-SOCIAL=8
-LIGHT=9
-DANGER=2
-NAVIGATION=6
-ENERGY_USE=7
-
-ABILITY=EXPLODE
-
-SPRITE
-
-00011000
-00111100
-01111110
-11111111
-01111110
-00111100
-00011000
-
-ENDSPRITE
-
-############################################################
-END OF PHOTO BLASTER CREEP FILE
-############################################################
-
-==============================================================================
-
-IMPORT RULES
-==============================================================================
-
-If imported ID already exists:
-
-    Generate New ID
-
-    Import Creep
-
-Never overwrite existing creeps.
-
-==============================================================================
-
-SAVE FILE STRUCTURE
-==============================================================================
-
-customCreeps :
-[
-    {
-        id : "A7F2K9M8Q4",
-
-        name : "Zombie Duck",
-
-        sprite : {},
-
-        stats :
-        {
-            hp : 3,
-
-            energy : 2,
-
-            recovery : 1,
-
-            speed : 5,
-
-            points : 3,
-
-            spawnRate : 2,
-
-            spawnCount : 10,
-
-            width : 2,
-
-            height : 2
-        },
-
-        rules :
-        {
-            social : 8,
-
-            light : 9,
-
-            danger : 2,
-
-            navigation : 6,
-
-            energyUse : 7
-        },
-
-        ability : "explode"
-    }
-]
-
-==============================================================================
-
-SCREEN RESPONSIBILITIES
-==============================================================================
-
-Create Creeps
-
-Edit Creeps
-
-Delete Creeps
-
-Draw Sprites
-
-Configure Statistics
-
-Configure Behavior Rules
-
-Configure Abilities
-
-Import Creeps
-
-Export Creeps
-
-Save Creeps
-
-Return To Main Hub
-
-==============================================================================
-
-DOES NOT HANDLE
-==============================================================================
-
-Gameplay
-
-Spawning
-
-Combat
-
-Movement
-
-Pathfinding
-
-Damage Logic
-
-The editor only creates creep definitions.
-
-Gameplay systems read those definitions.
-
-==============================================================================
-==============================================================================
-FUTURE FEATURE
-CUSTOM CREEP STORAGE
-==============================================================================
-
-Imported creeps should eventually become part of the save file.
-
-Purpose:
-
-    Prevent "creep not found" errors.
-
-    Prevent missing file issues.
-
-    Preserve imported creep collections between sessions.
-
-    Allow players to build personal creep libraries.
-
-------------------------------------------------------------------------------
-Recommended Structure
-
-currentSave.customCreeps =
-[
-    creep01,
-    creep02,
-    creep03
-];
-
-------------------------------------------------------------------------------
-Import Process
-
-Import Creep TXT File
-        |
-        v
-Validate ID
-        |
-        v
-Add To currentSave.customCreeps
-        |
-        v
-Save Game
-
-------------------------------------------------------------------------------
-Export Process
-
-Player selects creep
-        |
-        v
-Generate TXT file
-
-PHOTO BLASTER
-CUSTOM CREEP FILE
-
-------------------------------------------------------------------------------
-Design Goals
-
-Imported creeps should be:
-
-    Saved with the save slot.
-
-    Available next session.
-
-    Playable even if the original TXT file
-    has been deleted.
-
-------------------------------------------------------------------------------
-Important
-
-TXT creep files are for:
-
-    Sharing
-    Discord
-    Reddit
-    Forums
-    Social Media
-
-The save file should be considered the
-authoritative source during gameplay.
-
-Gameplay should never depend on the
-original imported TXT file remaining
-on disk.
-
-------------------------------------------------------------------------------
-Future Consideration
-
-Allow creep collections to be exported.
-
-Example:
-
-    WW1 Pack
-    Zombie Pack
-    Vehicle Pack
-
-Enabling players to share groups of
-creeps instead of one creep at a time.
-
-==============================================================================
-*/
-
-
-/*
-==============================================================================
-SCREEN CREEP EDITOR
-==============================================================================
-*/
-
-/*
-==============================================================================
-SCREEN CREEP EDITOR
-==============================================================================
 */
 
 class ScreenCreepEditor
@@ -566,6 +35,32 @@ class ScreenCreepEditor
         this.spriteEditorX = 470;
         this.spriteEditorY = 220;
         this.spriteEditorSize = 320;
+		
+		//save as new
+        canvas.addEventListener("wheel", (e) => {
+            if (screenManager.currentScreen !== this) return;
+
+            // Scroll the text box
+            if (input.mouseX >= 1480 && input.mouseX <= 1860 && input.mouseY >= 560 && input.mouseY <= 880) {
+                this.exportScroll += e.deltaY * 0.5;
+                if (this.exportScroll < 0) this.exportScroll = 0;
+                e.preventDefault();
+            }
+            
+            // Scroll the dropdown if it's open
+            if (this.showDefaultDropdown && input.mouseX >= 1480 && input.mouseX <= 1860 && input.mouseY >= 350 && input.mouseY <= 800) {
+                this.dropdownScroll += e.deltaY * 0.5;
+                if (this.dropdownScroll < 0) this.dropdownScroll = 0;
+                
+                const customCreeps = (typeof currentSave !== "undefined" && currentSave && currentSave.customCreeps) ? currentSave.customCreeps : [];
+                const totalItems = creepTypes.length + customCreeps.length;
+                const maxScroll = Math.max(0, (totalItems * 30) - 400); 
+                
+                if (this.dropdownScroll > maxScroll) this.dropdownScroll = maxScroll;
+                e.preventDefault();
+            }
+        });
+		//end
 
         //--------------------------------------------------
         // sprite data (color matrix system)
@@ -610,6 +105,10 @@ class ScreenCreepEditor
 
         this.cursorTimer = 0;
         this.cursorVisible = true;
+
+        // prevent NaN scroll on first wheel event
+        this.dropdownScroll = 0;
+        this.exportScroll = 0;
 
         //--------------------------------------------------
         // active field
@@ -794,6 +293,7 @@ class ScreenCreepEditor
 
         this.abilityOptions =
         [
+            { name : "NONE", desc : "No special ability." },
             { name : "TECHNICIAN", desc : "Can repair vehicles and take over driving if the crew is dead." },
             { name : "STIMULATOR", desc : "Boosts the speed and recovery of nearby troops." },
             { name : "FIRE FIGHTER", desc : "Puts out fires near the creep." },
@@ -954,66 +454,248 @@ class ScreenCreepEditor
 
     loadDefaultCreep(index)
     {
-        if (typeof creepTypes === "undefined" || !creepTypes[index]) {
-            console.log("Creep data not loaded yet!");
-            return;
-        }
+        if (typeof creepTypes === "undefined" || !creepTypes[index]) return;
 
         const type = creepTypes[index];
         this.isReadOnly = true;
-        this.creepId = type.rawId.toUpperCase();
+        this.creepId = type.rawId ? type.rawId.toUpperCase() : "UNKNOWN";
         
-        // Fill Stats
-        this.fields[0].value = type.name.toUpperCase();
-        this.fields[1].value = String(type.sizeW);
-        this.fields[2].value = String(type.sizeH);
-        this.fields[3].value = String(type.hp);
-        this.fields[4].value = String(Math.round(type.maxSpeed * 60));
-        this.fields[5].value = String(type.FOW);
-        this.fields[6].value = String(type.points);
-        this.fields[7].value = String(type.spawnRateSeconds);
-        this.fields[8].value = type.energyMax === Infinity ? "0" : String(type.energyMax);
-        this.fields[9].value = String(type.recovery);
-        this.fields[10].value = String(type.spawnPoints);
+        // 1. Clean the Name (Remove everything after "+" and remove "VEHICLE")
+        let cleanName = type.name.split("+")[0].replace(/vehicle/gi, "").trim().toUpperCase();
+        this.fields[0].value = cleanName;
 
-        // Fill Rules
-        this.rules[0].value = type.CR1;
-        this.rules[1].value = type.CR2;
-        this.rules[2].value = type.CR3;
-        this.rules[3].value = type.CR4;
-        this.rules[4].value = type.CR5;
+        // 2. Read Type & Crew directly from the new parser fields
+        this.creepTypeIndex = (type.creepType === "vehicle") ? 1 : 0;
+        const crewField = this.fields.find(f => f.isCrew);
+        if (crewField) crewField.value = String(type.crew || 0);
+        
+        // Fill Stats safely
+        this.fields[1].value = String(type.sizeW || 1);
+        this.fields[2].value = String(type.sizeH || 1);
+        this.fields[3].value = String(type.hp || 1);
+        this.fields[4].value = String(Math.round((type.maxSpeed || 0) * 60));
+        this.fields[5].value = String(type.FOW || 0);
+        this.fields[6].value = String(type.points || 0);
+        this.fields[7].value = String(type.spawnRateSeconds || 0);
+        this.fields[8].value = type.energyMax === Infinity ? "0" : String(type.energyMax || 0);
+        this.fields[9].value = String(type.recovery || 0);
+        this.fields[10].value = String(type.spawnPoints || 0);
+
+        // Fill Rules safely
+        this.rules[0].value = type.CR1 || 5;
+        this.rules[1].value = type.CR2 || 5;
+        this.rules[2].value = type.CR3 || 5;
+        this.rules[3].value = type.CR4 || 5;
+        this.rules[4].value = type.CR5 || 5;
 
         // Game Mode
         if (type.gm01 && type.gm03) this.gameModeIndex = 2;
         else if (type.gm01) this.gameModeIndex = 0;
         else this.gameModeIndex = 1;
 
-        // Ability
-        const abilityStr = (type.fields["ability"] || "").toLowerCase();
-        this.abilityIndex = 0;
-        for (let i = 0; i < this.abilityOptions.length; i++) {
-            if (abilityStr.includes(this.abilityOptions[i].name.toLowerCase().replace(" (def)", ""))) {
-                this.abilityIndex = i;
-                break;
-            }
+        // 3. Parse Ability from the full text string
+        const abilityStr = (type.ability || "").toLowerCase();
+        this.abilityIndex = 0; 
+        
+        if (abilityStr.includes("soft-target") || abilityStr.includes("default-04")) {
+            this.abilityIndex = this.abilityOptions.findIndex(a => a.name.includes("SOFT-TARGET"));
+        } else if (abilityStr.includes("crew inside") || abilityStr.includes("default-03")) {
+            this.abilityIndex = this.abilityOptions.findIndex(a => a.name.includes("CREW INSIDE"));
+        } else if (abilityStr.includes("digger") || abilityStr.includes("default-01")) {
+            this.abilityIndex = this.abilityOptions.findIndex(a => a.name.includes("DIGGER"));
+        } else if (abilityStr.includes("insperation") || abilityStr.includes("default-02")) {
+            this.abilityIndex = this.abilityOptions.findIndex(a => a.name.includes("INSPIRATION"));
+        } else if (abilityStr.includes("technition") || abilityStr.includes("repair")) {
+            this.abilityIndex = this.abilityOptions.findIndex(a => a.name === "TECHNICIAN");
         }
+        
+        if (this.abilityIndex < 0) this.abilityIndex = 0;
 
-        // Crew
-        const crewField = this.fields.find(f => f.isCrew);
-        if (crewField) {
-            crewField.value = String(type.spawnOnDeath || 0);
-        }
-
-        // Sprite
-        this.spriteWidth = type.sizeW;
-        this.spriteHeight = type.sizeH;
-        if (type.spriteMatrix) {
+        // Sprite (Force size to match the matrix)
+        if (type.spriteMatrix && type.spriteMatrix.length > 0) {
             this.sprite = JSON.parse(JSON.stringify(type.spriteMatrix));
+            this.spriteHeight = this.sprite.length;
+            this.spriteWidth = this.sprite[0].length;
+            this.fields[1].value = String(this.spriteWidth);
+            this.fields[2].value = String(this.spriteHeight);
         } else {
+            this.spriteWidth = type.sizeW || 1;
+            this.spriteHeight = type.sizeH || 1;
             this.resizeSprite(this.spriteWidth, this.spriteHeight); 
         }
 
         this.activeField = null;
+
+        // push the freshly loaded creep to the animated preview
+        CreepPreview.setCreep({
+            stats: {
+                hp: this.fields[3].value,
+                energy: this.fields[8].value,
+                recovery: this.fields[9].value,
+                speed: this.fields[4].value,
+                width: this.spriteWidth,
+                height: this.spriteHeight
+            },
+            rules: {
+                social: this.rules[0].value,
+                light: this.rules[1].value,
+                danger: this.rules[2].value,
+                navigation: this.rules[3].value,
+                energyUse: this.rules[4].value
+            },
+            sprite: this.sprite
+        });
+    }
+
+    loadCustomCreep(creep)
+    {
+        this.isReadOnly = false; // Custom creeps are always editable
+        this.creepId = creep.id;
+        
+        this.fields[0].value = creep.name || "UNKNOWN";
+        this.fields[1].value = String(creep.stats.width || 1);
+        this.fields[2].value = String(creep.stats.height || 1);
+        this.fields[3].value = String(creep.stats.hp || 1);
+        this.fields[4].value = String(creep.stats.speed || 0);
+        this.fields[5].value = String(creep.stats.fog || 0); // Not saved in object yet, fallback 0
+        this.fields[6].value = String(creep.stats.points || 0);
+        this.fields[7].value = String(creep.stats.spawnRate || 0);
+        this.fields[8].value = String(creep.stats.energy || 0);
+        this.fields[9].value = String(creep.stats.recovery || 0);
+        this.fields[10].value = String(creep.stats.spawnCount || 0);
+
+        this.rules[0].value = creep.rules.social || 5;
+        this.rules[1].value = creep.rules.light || 5;
+        this.rules[2].value = creep.rules.danger || 5;
+        this.rules[3].value = creep.rules.navigation || 5;
+        this.rules[4].value = creep.rules.energyUse || 5;
+
+        // Type
+        this.creepTypeIndex = creep.stats.spawnCount > 0 ? 1 : 0; // Crude check for vehicle
+
+        // Ability
+        const abilName = creep.ability || "NONE";
+        this.abilityIndex = this.abilityOptions.findIndex(a => a.name === abilName);
+        if (this.abilityIndex < 0) this.abilityIndex = 0;
+
+        // Crew
+        const crewField = this.fields.find(f => f.isCrew);
+        if (crewField) crewField.value = String(creep.stats.spawnCount || 0);
+
+        // Sprite
+        if (creep.sprite && creep.sprite.length > 0) {
+            this.sprite = JSON.parse(JSON.stringify(creep.sprite));
+            this.spriteHeight = this.sprite.length;
+            this.spriteWidth = this.sprite[0].length;
+            this.fields[1].value = String(this.spriteWidth);
+            this.fields[2].value = String(this.spriteHeight);
+        }
+
+        this.activeField = null;
+
+        // push the freshly loaded creep to the animated preview
+        CreepPreview.setCreep({
+            stats: {
+                hp: this.fields[3].value,
+                energy: this.fields[8].value,
+                recovery: this.fields[9].value,
+                speed: this.fields[4].value,
+                width: this.spriteWidth,
+                height: this.spriteHeight
+            },
+            rules: {
+                social: this.rules[0].value,
+                light: this.rules[1].value,
+                danger: this.rules[2].value,
+                navigation: this.rules[3].value,
+                energyUse: this.rules[4].value
+            },
+            sprite: this.sprite
+        });
+    }
+
+    parseText(text)
+    {
+        const lines = text.split(/\r?\n/);
+        let currentSprite = [];
+        let inSprite = false;
+
+        for (let line of lines) {
+            line = line.trim();
+            if (line === "") continue;
+
+            if (line.startsWith("custom-creep:")) {
+                this.fields[0].value = line.split(":")[1].trim();
+            } else if (line.startsWith("creep-type:")) {
+                const type = line.split(":")[1].trim().toUpperCase();
+                this.creepTypeIndex = this.creepTypeOptions.indexOf(type) !== -1 ? this.creepTypeOptions.indexOf(type) : 0;
+            } else if (line.startsWith("hp:")) {
+                this.fields[3].value = line.split(":")[1].trim();
+            } else if (line.startsWith("max speed:")) {
+                this.fields[4].value = parseInt(line.split(":")[1]);
+            } else if (line.startsWith("recovery:")) {
+                this.fields[9].value = parseInt(line.split(":")[1]);
+            } else if (line.startsWith("fog of war:")) {
+                this.fields[5].value = parseInt(line.split(":")[1]);
+            } else if (line.startsWith("points:")) {
+                this.fields[6].value = parseInt(line.split(":")[1]);
+            } else if (line.startsWith("spawn rate:")) {
+                this.fields[7].value = parseInt(line.split(":")[1]);
+            } else if (line.startsWith("spawn points:")) {
+                this.fields[10].value = parseInt(line.split(":")[1]);
+            } else if (line.startsWith("size:")) {
+                const parts = line.split(":")[1].replace("pixles","").replace("pixels","").trim().split("x");
+                this.fields[1].value = parts[0].trim();
+                this.fields[2].value = parts[1].trim();
+            } else if (line.startsWith("CR1:")) {
+                this.rules[0].value = parseFloat(line.split(":")[1]);
+            } else if (line.startsWith("CR2:")) {
+                this.rules[1].value = parseFloat(line.split(":")[1]);
+            } else if (line.startsWith("CR3:")) {
+                this.rules[2].value = parseFloat(line.split(":")[1]);
+            } else if (line.startsWith("CR4:")) {
+                this.rules[3].value = parseFloat(line.split(":")[1]);
+            } else if (line.startsWith("CR5:")) {
+                this.rules[4].value = parseFloat(line.split(":")[1]);
+            } else if (line.startsWith("GM01:")) {
+                if (line.includes("yes")) this.gameModeIndex = 0; 
+            } else if (line.startsWith("GM03:")) {
+                if (line.includes("yes")) this.gameModeIndex = 1;
+            } else if (line.startsWith("vehicle:")) {
+                const crewField = this.fields.find(f => f.isCrew);
+                if (crewField) crewField.value = parseInt(line.split(":")[1]);
+            } else if (line.startsWith("ability:")) {
+                const abilStr = line.split(":")[1].toLowerCase();
+                if (abilStr.includes("soft-target") || abilStr.includes("default-04")) {
+                    this.abilityIndex = this.abilityOptions.findIndex(a => a.name.includes("SOFT-TARGET"));
+                } else if (abilStr.includes("crew inside") || abilStr.includes("default-03")) {
+                    this.abilityIndex = this.abilityOptions.findIndex(a => a.name.includes("CREW INSIDE"));
+                } else if (abilStr.includes("digger") || abilStr.includes("default-01")) {
+                    this.abilityIndex = this.abilityOptions.findIndex(a => a.name.includes("DIGGER"));
+                } else if (abilStr.includes("insperation") || abilStr.includes("default-02")) {
+                    this.abilityIndex = this.abilityOptions.findIndex(a => a.name.includes("INSPIRATION"));
+                } else if (abilStr.includes("technition") || abilStr.includes("repair")) {
+                    this.abilityIndex = this.abilityOptions.findIndex(a => a.name === "TECHNICIAN");
+                }
+            } else if (line.startsWith("sprite")) {
+                inSprite = true;
+                currentSprite = [];
+            } else if (line.startsWith("endsprite")) {
+                inSprite = false;
+            } else if (inSprite) {
+                currentSprite.push(line.split(";").map(Number));
+            }
+        }
+
+        // Apply sprite
+        if (currentSprite.length > 0) {
+            this.sprite = currentSprite;
+            this.spriteHeight = this.sprite.length;
+            this.spriteWidth = this.sprite[0].length;
+            this.fields[1].value = String(this.spriteWidth);
+            this.fields[2].value = String(this.spriteHeight);
+            this.exportScroll = 0;
+        }
     }
 
     newCreep()
@@ -1027,8 +709,33 @@ class ScreenCreepEditor
         
         this.gameModeIndex = 0;
         this.abilityIndex = 0;
-        this.resizeSprite(2, 1);
+
+        // Hard reset the sprite — do NOT use resizeSprite, it preserves stale pixels
+        this.spriteWidth = 2;
+        this.spriteHeight = 1;
+        this.sprite = [[0, 0]];
+
         this.activeField = null;
+
+        // Refresh the animated preview to a blank 2x1 creep
+        CreepPreview.setCreep({
+            stats: {
+                hp: this.fields[3].value,
+                energy: this.fields[8].value,
+                recovery: this.fields[9].value,
+                speed: this.fields[4].value,
+                width: this.spriteWidth,
+                height: this.spriteHeight
+            },
+            rules: {
+                social: this.rules[0].value,
+                light: this.rules[1].value,
+                danger: this.rules[2].value,
+                navigation: this.rules[3].value,
+                energyUse: this.rules[4].value
+            },
+            sprite: this.sprite
+        });
     }
 
     //==================================================================
@@ -1169,7 +876,7 @@ class ScreenCreepEditor
         const lines = [];
         
         lines.push("  custom-creep: " + this.fields[0].value);
-        lines.push("    creep-type: " + this.creepTypeOptions[this.creepTypeIndex].toLowerCase());
+        lines.push("    creep-type: " + (this.creepTypeIndex === 1 ? "vehicle" : "troop"));
         lines.push("            hp: " + this.fields[3].value);
         lines.push("     max speed: " + this.fields[4].value + " pixel/s");
         lines.push("      recovery: " + this.fields[9].value + " energy/second");
@@ -1187,17 +894,31 @@ class ScreenCreepEditor
         lines.push("          GM03: " + (this.gameModeIndex === 1 || this.gameModeIndex === 2 ? "yes" : "no"));
         
         const crewField = this.fields.find(f => f.isCrew);
-        if (crewField) {
+        if (this.creepTypeIndex === 1 && crewField) {
             lines.push("       vehicle: " + crewField.value + " crew");
         }
         
-        lines.push("         troop: ability-" + String(this.abilityIndex + 1).padStart(2, "0"));
+        // Format the ability exactly as the new text files expect
+        let abilityText = "";
+        if (this.abilityIndex === 11) abilityText = "default-01, digger, dig holes for shelter - 50% black on creep map & 7% darker on image";
+        else if (this.abilityIndex === 12) abilityText = "default-02, insperation, can give there stats to near by solders; spawns with creep01";
+        else if (this.abilityIndex === 13) abilityText = "default-03, crew inside, can spawn solder/paratrooper when destroid";
+        else if (this.abilityIndex === 14) abilityText = "default-04, soft-target, only proximity fuse can damage";
+        else if (this.abilityIndex > 0) abilityText = "ability-" + String(this.abilityIndex).padStart(2, "0") + ", " + this.abilityOptions[this.abilityIndex].name.toLowerCase();
 
-        // Add Sprite Matrix
+        if (abilityText) {
+            lines.push("        ability: " + abilityText);
+        }
+
+        // Add Sprite Matrix safely
         lines.push("");
         lines.push("sprite");
         for (let y = 0; y < this.spriteHeight; y++) {
-            lines.push(this.sprite[y].join(";"));
+            if (this.sprite[y]) {
+                lines.push(this.sprite[y].join(";"));
+            } else {
+                lines.push("0"); // Fallback if matrix is smaller than expected
+            }
         }
         lines.push("endsprite");
 
@@ -1211,6 +932,26 @@ class ScreenCreepEditor
     open()
     {
         console.log("CREEP EDITOR OPEN");
+        
+        // Generate initial preview
+        CreepPreview.setCreep({
+            stats: {
+                hp: this.fields[3].value,
+                energy: this.fields[8].value,
+                recovery: this.fields[9].value,
+                speed: this.fields[4].value,
+                width: this.spriteWidth,
+                height: this.spriteHeight
+            },
+            rules: {
+                social: this.rules[0].value,
+                light: this.rules[1].value,
+                danger: this.rules[2].value,
+                navigation: this.rules[3].value,
+                energyUse: this.rules[4].value
+            },
+            sprite: this.sprite
+        });
     }
 
     //==================================================================
@@ -1219,6 +960,8 @@ class ScreenCreepEditor
 
     update(delta)
     {
+		CreepPreview.update();
+		
         this.cursorTimer += delta;
 
         if (this.cursorTimer > 0.5)
@@ -1279,7 +1022,7 @@ class ScreenCreepEditor
     // HANDLE CLICK
     //==================================================================
 
-    handleClick(click)
+        handleClick(click)
     {
         //--------------------------------------------------
         // 1. HEADQUARTERS
@@ -1301,41 +1044,153 @@ class ScreenCreepEditor
         }
 
         //--------------------------------------------------
-        // 2. LOAD DEFAULT DROPDOWN
+        // 2. PREVIEW BOX (SWAP MAP)
         //--------------------------------------------------
         
         const ddX = 1480;
-        const ddY = 380;
         const ddW = 380;
+
+        // Swap Map Button (top right of preview box)
+        if (this.hitTest(click, ddX + ddW - 90, 130 + 10, 80, 30)) {
+            CreepPreview.cycleMap();
+            return;
+        }
+
+        //--------------------------------------------------
+        // 3. RIGHT PANEL BUTTONS
+        //--------------------------------------------------
+        
+        const ddY = 310;
         const ddH = 40;
 
-        // Toggle the dropdown open/closed
+        // Toggle Dropdown
         if (this.hitTest(click, ddX, ddY, ddW, ddH)) {
             this.showDefaultDropdown = !this.showDefaultDropdown;
             return;
         }
 
-        // Check clicks on the dropdown list items
-        if (this.showDefaultDropdown && typeof creepTypes !== "undefined") {
-            for (let i = 0; i < creepTypes.length; i++) {
-                const itemY = ddY + ddH + (i * 30);
-                
-                if (this.hitTest(click, ddX, itemY, ddW, 30)) {
-                    this.loadDefaultCreep(i);
-                    this.showDefaultDropdown = false;
-                    return;
+        // Dropdown Items
+        if (this.showDefaultDropdown) {
+            if (typeof creepTypes !== "undefined") {
+                const customCreeps = (typeof currentSave !== "undefined" && currentSave && currentSave.customCreeps) ? currentSave.customCreeps : [];
+                const totalOptions = creepTypes.length + customCreeps.length;
+
+                for (let i = 0; i < totalOptions; i++) {
+                    const itemY = ddY + ddH + 10 + (i * 30) - this.dropdownScroll;
+
+                    if (
+                        click.x >= ddX && click.x <= ddX + ddW &&
+                        click.y >= itemY && click.y <= itemY + 30
+                    ) {
+                        if (i < creepTypes.length) {
+                            this.loadDefaultCreep(i);
+                        } else {
+                            this.loadCustomCreep(customCreeps[i - creepTypes.length]);
+                        }
+                        this.showDefaultDropdown = false;
+                        this.dropdownScroll = 0;
+                        this.exportScroll = 0;
+                        return;
+                    }
                 }
             }
-            
-            // If clicking anywhere else while open, close it
+
+            // Any click outside the items (including when creepTypes is undefined)
+            // just closes the dropdown — it must NOT fall through to CREATE NEW.
             this.showDefaultDropdown = false;
+            this.dropdownScroll = 0;
             return;
         }
 
-        //--------------------------------------------------
-        // 3. READ-ONLY GUARD
-        //--------------------------------------------------
+        // Create New
+        if (this.hitTest(click, ddX, 360, ddW, 40)) {
+            this.newCreep();
+            this.exportScroll = 0;
+            return;
+        }
+
+        // ReadOnly Actions
         if (this.isReadOnly) {
+            if (this.hitTest(click, ddX, 410, ddW, 40)) { // Save As New
+                this.isReadOnly = false;
+                this.creepId = this.generateId();
+                this.exportScroll = 0;
+                return;
+            }
+            return; // Ignore everything else if ReadOnly
+        }
+
+        // Save
+        if (this.hitTest(click, ddX, 410, ddW, 40)) { 
+            if (typeof currentSave !== "undefined" && currentSave) {
+                if (!currentSave.customCreeps) currentSave.customCreeps = [];
+                
+                const newCreep = {
+                    id: this.creepId,
+                    name: this.fields[0].value,
+                    sprite: this.sprite,
+                    stats: {
+                        hp: parseInt(this.fields[3].value) || 1,
+                        energy: parseInt(this.fields[8].value) || 0,
+                        recovery: parseInt(this.fields[9].value) || 0,
+                        speed: parseInt(this.fields[4].value) || 0,
+                        // fog of war: the editor has the field but never saved it, so every
+                        // custom creep would have played with the default sight range
+                        fog: parseInt(this.fields[5].value) || 0,
+                        points: parseInt(this.fields[6].value) || 0,
+                        spawnRate: parseInt(this.fields[7].value) || 0,
+                        spawnCount: parseInt(this.fields[10].value) || 0,
+                        width: this.spriteWidth,
+                        height: this.spriteHeight
+                    },
+                    rules: {
+                        social: this.rules[0].value,
+                        light: this.rules[1].value,
+                        danger: this.rules[2].value,
+                        navigation: this.rules[3].value,
+                        energyUse: this.rules[4].value
+                    },
+                    ability: this.abilityOptions[this.abilityIndex].name
+                };
+
+                const idx = currentSave.customCreeps.findIndex(c => c.id === this.creepId);
+                if (idx >= 0) currentSave.customCreeps[idx] = newCreep;
+                else currentSave.customCreeps.push(newCreep);
+
+                saveManager.saveCurrent();
+
+                // UPDATE PREVIEW ON SAVE
+                CreepPreview.setCreep({
+                    stats: newCreep.stats,
+                    rules: newCreep.rules,
+                    sprite: newCreep.sprite
+                });
+            }
+            return;
+        }
+
+        // Delete
+        if (this.hitTest(click, ddX, 460, ddW, 40)) { 
+            if (typeof currentSave !== "undefined" && currentSave && currentSave.customCreeps) {
+                currentSave.customCreeps = currentSave.customCreeps.filter(c => c.id !== this.creepId);
+                saveManager.saveCurrent();
+                this.newCreep(); // Reset to a new blank creep
+            }
+            return;
+        }
+
+        // Copy
+        if (this.hitTest(click, ddX, 510, 180, 40)) { 
+            const text = this.buildExportText();
+            navigator.clipboard.writeText(text);
+            return;
+        }
+
+        // Paste
+        if (this.hitTest(click, ddX + 200, 510, 180, 40)) { 
+            navigator.clipboard.readText().then(text => {
+                this.parseText(text);
+            }).catch(err => console.error("Clipboard read failed", err));
             return;
         }
 
@@ -1346,11 +1201,9 @@ class ScreenCreepEditor
         if (this.hitTest(click, 260, 290, 140, 30))
         {
             this.creepTypeIndex++;
-
             if (this.creepTypeIndex >= this.creepTypeOptions.length) {
                 this.creepTypeIndex = 0;
             }
-
             return;
         }
 
@@ -1361,11 +1214,9 @@ class ScreenCreepEditor
         if (this.hitTest(click, 260, 395, 140, 30))
         {
             this.gameModeIndex++;
-
             if (this.gameModeIndex >= this.gameModeOptions.length) {
                 this.gameModeIndex = 0;
             }
-
             return;
         }
 
@@ -1376,11 +1227,9 @@ class ScreenCreepEditor
         if (this.hitTest(click, 920, 560, 380, 40))
         {
             this.abilityIndex++;
-
             if (this.abilityIndex >= this.abilityOptions.length) {
                 this.abilityIndex = 0;
             }
-
             return;
         }
 
@@ -1388,7 +1237,7 @@ class ScreenCreepEditor
         // 7. CR SLIDERS & ARROWS
         //--------------------------------------------------
 
-        const crTrackX = 1010;
+        const crTrackX = 1060; // FIXED: Changed from 1010 to match draw()
         const crTrackW = 320;
         const crRowStartY = 190;
         const crRowH = 80; 
@@ -1397,7 +1246,6 @@ class ScreenCreepEditor
         {
             const rowY = crRowStartY + i * crRowH;
 
-            // SLIDER HITBOX
             if (this.hitTest(click, crTrackX - 10, rowY - 15, crTrackW + 20, 30))
             {
                 const t = (click.x - crTrackX) / crTrackW;
@@ -1411,7 +1259,6 @@ class ScreenCreepEditor
                 return;
             }
 
-            // UP ARROW
             if (this.hitTest(click, 940, rowY - 15, 40, 24))
             {
                 if (i > 0)
@@ -1423,7 +1270,6 @@ class ScreenCreepEditor
                 return;
             }
 
-            // DOWN ARROW
             if (this.hitTest(click, 940, rowY + 10, 40, 24))
             {
                 if (i < this.rules.length - 1)
@@ -1769,29 +1615,6 @@ class ScreenCreepEditor
             }
         }
 
-        // movement arrow
-        ctx.strokeStyle = "#d8c090";
-        ctx.lineWidth = 3;
-        const moveX = gridX;
-        const moveY = gridY + gridH + 40;
-
-        ctx.beginPath();
-        ctx.moveTo(moveX, moveY);
-        ctx.lineTo(moveX + 120, moveY);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.moveTo(moveX + 120, moveY);
-        ctx.lineTo(moveX + 105, moveY - 10);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.moveTo(moveX + 120, moveY);
-        ctx.lineTo(moveX + 105, moveY + 10);
-        ctx.stroke();
-
-        ctx.fillStyle = "#d8c090";
-        ctx.font = "18px Georgia";
-        ctx.fillText("MOVEMENT", moveX + 60, moveY + 30);
-
         //--------------------------------------------------
         // color palette
         //--------------------------------------------------
@@ -1928,90 +1751,202 @@ class ScreenCreepEditor
         }
 
         //--------------------------------------------------
-        // RIGHT SIDE PANELS (Dropdown, Preview, Export)
+        // RIGHT SIDE PANELS
         //--------------------------------------------------
 
-        const bottomY = 880;
         const ddX = 1480;
-        const ddY = 380;
         const ddW = 380;
-        const ddH = 40;
 
-        // 1. LOAD DEFAULT DROPDOWN
+        // 1. PREVIEW BOX
+        this.drawPanel(ctx, ddX, 130, ddW, 170, "PREVIEW");
+        // Call the preview system
+        CreepPreview.draw(ctx, ddX, 130, ddW, 170); 
+
+        // 2. LOAD DEFAULT DROPDOWN
+        const ddY = 310;
+        const ddH = 40;
         ctx.fillStyle = "#2a1d10";
         ctx.fillRect(ddX, ddY, ddW, ddH);
         ctx.strokeStyle = "#d8b46a";
         ctx.lineWidth = 2;
         ctx.strokeRect(ddX, ddY, ddW, ddH);
-
         ctx.fillStyle = "#d8c090";
         ctx.font = "18px Georgia";
         ctx.textAlign = "center";
         
-        let ddLabel = "LOAD DEFAULT CREEP \u25BC";
-        if (this.isReadOnly && this.creepId.startsWith("CREEP")) {
-            const idx = parseInt(this.creepId.replace("CREEP", "")) - 1;
-            if (typeof creepTypes !== "undefined" && creepTypes[idx]) {
-                ddLabel = creepTypes[idx].name.toUpperCase() + " \u25BC";
+        // Button text — find the loaded default creep by rawId, not by parsing "CREEP<n>"
+        let ddLabel = "LOAD CREEP \u25BC";
+        if (this.isReadOnly && typeof creepTypes !== "undefined") {
+            const idx = creepTypes.findIndex(t => t && t.rawId && String(t.rawId).toUpperCase() === this.creepId);
+            if (idx >= 0) {
+                // Shorten name for button too
+                let shortName = creepTypes[idx].name.split("+")[0].replace(/vehicle/gi, "").trim().toUpperCase();
+                ddLabel = shortName + " \u25BC";
             }
         }
         ctx.fillText(ddLabel, ddX + ddW / 2, ddY + 26);
 
-        // Draw the dropdown list if open
-        if (this.showDefaultDropdown && typeof creepTypes !== "undefined") {
-            for (let i = 0; i < creepTypes.length; i++) {
-                const itemY = ddY + ddH + (i * 30);
-                const itemH = 30;
+        // 3. ACTION BUTTONS (Only draw if menu is closed)
+        if (!this.showDefaultDropdown) {
+            const btnY = 360;
+            ctx.fillStyle = "#2a1d10";
+            ctx.fillRect(ddX, btnY, ddW, 40);
+            ctx.strokeStyle = "#d8b46a";
+            ctx.lineWidth = 2;
+            ctx.strokeRect(ddX, btnY, ddW, 40);
+            ctx.fillStyle = "#d8c090";
+            ctx.font = "18px Georgia";
+            ctx.textAlign = "center";
+            ctx.fillText("CREATE NEW CUSTOM CREEP", ddX + ddW / 2, btnY + 26);
 
-                const hovered = (
-                    input.mouseX >= ddX && input.mouseX <= ddX + ddW &&
-                    input.mouseY >= itemY && input.mouseY <= itemY + itemH
-                );
-                
-                ctx.fillStyle = hovered ? "#5a4020" : "#1a1108";
-                ctx.fillRect(ddX, itemY, ddW, itemH);
-                
-                ctx.strokeStyle = "#555";
-                ctx.lineWidth = 1;
-                ctx.strokeRect(ddX, itemY, ddW, itemH);
-
+            if (this.isReadOnly) {
+                // Save As New
+                const saY = 410;
+                ctx.fillStyle = "#5a4020";
+                ctx.fillRect(ddX, saY, ddW, 40);
+                ctx.strokeStyle = "#d8b46a";
+                ctx.strokeRect(ddX, saY, ddW, 40);
+                ctx.fillStyle = "#fff0c0";
+                ctx.fillText("SAVE AS NEW CUSTOM CREEP", ddX + ddW / 2, saY + 26);
+            } else {
+                // Save & Delete
+                const svY = 410;
+                ctx.fillStyle = "#2a1d10";
+                ctx.fillRect(ddX, svY, ddW, 40);
+                ctx.strokeStyle = "#d8b46a";
+                ctx.strokeRect(ddX, svY, ddW, 40);
                 ctx.fillStyle = "#d8c090";
-                ctx.textAlign = "left";
-                ctx.fillText(creepTypes[i].name.toUpperCase(), ddX + 10, itemY + 20);
+                ctx.fillText("SAVE TO GAME SLOT", ddX + ddW / 2, svY + 26);
+
+                const dlY = 460;
+                ctx.fillStyle = "#2a1d10";
+                ctx.fillRect(ddX, dlY, ddW, 40);
+                ctx.strokeStyle = "#d8b46a";
+                ctx.strokeRect(ddX, dlY, ddW, 40);
+                ctx.fillStyle = "#d8c090";
+                ctx.fillText("DELETE FROM GAME SLOT", ddX + ddW / 2, dlY + 26);
+            }
+
+            // 4. COPY / PASTE BUTTONS
+            const ctY = 510;
+            ctx.fillStyle = "#2a1d10";
+            ctx.fillRect(ddX, ctY, 180, 40);
+            ctx.strokeStyle = "#d8b46a";
+            ctx.lineWidth = 2;
+            ctx.strokeRect(ddX, ctY, 180, 40);
+
+            const iconX = ddX + 30;
+            const iconY = ctY + 12;
+            ctx.strokeStyle = "#d8c090";
+            ctx.lineWidth = 1;
+            ctx.strokeRect(iconX + 4, iconY - 4, 12, 12);
+            ctx.fillStyle = "#2a1d10";
+            ctx.fillRect(iconX, iconY, 12, 12);
+            ctx.strokeRect(iconX, iconY, 12, 12);
+
+            ctx.fillStyle = "#d8c090";
+            ctx.font = "18px Georgia";
+            ctx.textAlign = "left";
+            ctx.fillText("COPY", iconX + 25, ctY + 26);
+
+            const ptX = ddX + 200;
+            ctx.fillStyle = "#2a1d10";
+            ctx.fillRect(ptX, ctY, 180, 40);
+            ctx.strokeStyle = "#d8b46a";
+            ctx.strokeRect(ptX, ctY, 180, 40);
+            
+            const pIconX = ptX + 30;
+            ctx.strokeRect(pIconX, ctY + 10, 12, 14);
+            ctx.fillStyle = "#d8c090";
+            ctx.fillRect(pIconX + 3, ctY + 7, 6, 4);
+
+            ctx.fillStyle = "#d8c090";
+            ctx.fillText("PASTE", pIconX + 25, ctY + 26);
+
+            // 5. EXPORT BOX
+            const fixedExportY = 560;
+            ctx.fillStyle = "#111";
+            ctx.fillRect(ddX, fixedExportY, ddW, 320);
+            ctx.strokeStyle = "#d8b46a";
+            ctx.lineWidth = 2;
+            ctx.strokeRect(ddX, fixedExportY, ddW, 320);
+            
+            const fileText = this.buildExportText();
+            const lines = fileText.split("\n");
+            
+            ctx.fillStyle = "#88ff88";
+            ctx.font = "12px monospace";
+            ctx.textAlign = "left";
+            
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(ddX + 10, fixedExportY + 10, 360, 300);
+            ctx.clip();
+            
+            for (let i = 0; i < lines.length; i++) {
+                const lineY = fixedExportY + 25 + (i * 15) - this.exportScroll;
+                if (lineY > fixedExportY && lineY < fixedExportY + 320) {
+                    ctx.fillText(lines[i], ddX + 10, lineY);
+                }
+            }
+            ctx.restore();
+        } else {
+            // 6. DROPDOWN OVERLAY (Draw only if open)
+            if (typeof creepTypes !== "undefined") {
+                const customCreeps = (typeof currentSave !== "undefined" && currentSave && currentSave.customCreeps) ? currentSave.customCreeps : [];
+                const totalOptions = creepTypes.length + customCreeps.length;
+
+                // Save and clip to prevent drawing over the buttons below
+                ctx.save();
+                ctx.beginPath();
+                ctx.rect(ddX, ddY + ddH + 10, ddW, 400); 
+                ctx.clip();
+
+                for (let i = 0; i < totalOptions; i++) {
+                    const itemY = ddY + ddH + 10 + (i * 30) - this.dropdownScroll;
+                    
+                    if (itemY < ddY + ddH - 30 || itemY > ddY + ddH + 400) continue;
+
+                    const itemH = 30;
+
+                    const hovered = (
+                        input.mouseX >= ddX && input.mouseX <= ddX + ddW &&
+                        input.mouseY >= itemY && input.mouseY <= itemY + itemH
+                    );
+                    
+                    ctx.fillStyle = hovered ? "#5a4020" : "#1a1108";
+                    ctx.fillRect(ddX, itemY, ddW, itemH);
+                    
+                    ctx.strokeStyle = "#555";
+                    ctx.lineWidth = 1;
+                    ctx.strokeRect(ddX, itemY, ddW, itemH);
+
+                    ctx.fillStyle = "#d8c090";
+                    ctx.textAlign = "left";
+                    
+                    if (i < creepTypes.length) {
+                        let shortName = creepTypes[i].name.split("+")[0].replace(/vehicle/gi, "").trim().toUpperCase();
+                        ctx.fillText(shortName + " (DEFAULT)", ddX + 10, itemY + 20);
+                    } else {
+                        const c = customCreeps[i - creepTypes.length];
+                        ctx.fillText(c.name.toUpperCase() + " (CUSTOM)", ddX + 10, itemY + 20);
+                    }
+                }
+
+                // Draw a thicker, more visible scrollbar
+                if (totalOptions * 30 > 400) {
+                    const barHeight = Math.max(30, 400 * (400 / (totalOptions * 30)));
+                    const barY = ddY + ddH + 10 + (this.dropdownScroll / (totalOptions * 30)) * 400;
+                    ctx.fillStyle = "#d8b46a"; // Brighter scrollbar
+                    ctx.fillRect(ddX + ddW - 12, barY, 8, barHeight);
+                }
+
+                ctx.restore();
             }
         }
 
-        // 2. PREVIEW BOX (Top Right)
-        const previewH = 220;
-        this.drawPanel(ctx, 1480, ddY - 10 - previewH, 380, previewH, "PREVIEW");
-        ctx.fillStyle = "#a08850";
-        ctx.font = "14px Georgia";
-        ctx.textAlign = "center";
-        ctx.fillText("(Preview coming soon)", 1670, ddY - 10 - previewH + 110);
-
-        // 3. EXPORT/IMPORT TEXT BOX (Bottom Right)
-        const fixedExportY = 450;
-        
-        this.drawPanel(ctx, 1480, fixedExportY, 380, 430, "EXPORT / IMPORT TEXT");
-        
-        const fileText = this.buildExportText();
-        const lines = fileText.split("\n");
-        
-        ctx.fillStyle = "#88ff88";
-        ctx.font = "12px monospace";
-        ctx.textAlign = "left";
-        
-        ctx.save();
-        ctx.beginPath();
-        ctx.rect(1490, fixedExportY + 30, 360, 390);
-        ctx.clip();
-        
-        for (let i = 0; i < Math.min(lines.length, 25); i++) {
-            ctx.fillText(lines[i], 1490, fixedExportY + 50 + (i * 15));
-        }
-        ctx.restore();
-    }
-}
+    } // closes draw()
+} // closes class
 
 const screenCreepEditor =
     new ScreenCreepEditor();

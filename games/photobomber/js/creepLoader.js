@@ -8,6 +8,59 @@ const CREEP_FILE_PATH =
 let creepTypes = [];
 let creepTypesReady = false;
 
+// custom creeps from the active save (built by gameLink.js at the start
+// of a run). kept SEPARATE from creepTypes on purpose: creepTypes is the
+// ten defaults and is what the creep editor builds its list from, so
+// mixing customs into it would list every custom creep twice there and
+// show the copies as read-only defaults.
+
+let customCreepTypes = [];
+
+// every type that can spawn in a run: the defaults plus the save's customs
+
+function gameCreepTypes()
+{
+    return creepTypes.concat(customCreepTypes);
+}
+
+const CUSTOM_CREEP_FILE_PATH =
+    "201-custom_creep_file.txt";
+
+// --------------------------------
+// SPRITE PALETTE
+// --------------------------------
+// colour index -> css colour for sprite matrices.
+// 0 is transparent, 1-14 are colours. the creep editor paints with the
+// same list (its own copy, colorPalette) - keep the two identical
+
+const SPRITE_PALETTE =
+[
+    "#00000000", // 0: transparent
+    "#00ff00",   // 1: lime
+    "#ff0000",   // 2: red
+    "#00ffff",   // 3: cyan
+    "#0000ff",   // 4: blue
+    "#ffa500",   // 5: orange
+    "#8b4513",   // 6: saddle brown
+    "#ffff00",   // 7: yellow
+    "#ffd700",   // 8: gold
+    "#cd853f",   // 9: peru
+    "#add8e6",   // 10: light blue
+    "#c0c0c0",   // 11: silver
+    "#808080",   // 12: gray
+    "#ffffff",   // 13: white
+    "#000000"    // 14: black
+];
+
+// sprites that stay upright instead of turning to face their heading.
+// the paratrooper is drawn canopy-up: turning it would swing the canopy
+// round to the side
+
+const SPRITE_NO_ROTATE =
+[
+    "creep07"
+];
+
 // --------------------------------
 // GAME MODES
 // --------------------------------
@@ -63,7 +116,7 @@ gameModeBtn.addEventListener(
 
         if(creepTypesReady)
         {
-            for(const type of creepTypes)
+            for(const type of gameCreepTypes())
             {
                 type.spawnCounter = 0;
             }
@@ -75,45 +128,193 @@ gameModeBtn.addEventListener(
 // LOAD FILE
 // --------------------------------
 
-// ======================= REPLACE FROM HERE =======================
-let defaultSprites = {};
+// the sprites live in the custom creep file, so both files are read
+// before the types are marked ready. a missing or broken sprite file
+// isn't fatal - those creeps just draw as a dot
 
-fetch("201-custom_creep_file.txt")
-    .then(res => res.text())
-    .then(text => {
-        let currentCreep = null;
-        let matrix = [];
-        const lines = text.split(/\r?\n/);
+Promise.all(
+[
+    fetch(CREEP_FILE_PATH)
+        .then(res => res.text()),
 
-        for (let line of lines) {
-            line = line.trim();
-            if (line.startsWith("creep") && line.includes(": sprite")) {
-                currentCreep = parseInt(line.replace("creep", "").replace(": sprite", "")) - 1;
-                matrix = [];
-            } else if (currentCreep !== null && line !== "") {
-                if (line.includes("=") || line.includes("abilities")) {
-                    if (matrix.length > 0) defaultSprites[currentCreep] = matrix;
-                    currentCreep = null;
-                } else {
-                    matrix.push(line.split(";").map(Number));
-                }
+    fetch(CUSTOM_CREEP_FILE_PATH)
+        .then(res => res.ok ? res.text() : "")
+        .catch(() => "")
+])
+.then(([text, spriteText]) =>
+{
+    creepTypes =
+        parseCreepFile(text);
+
+    const sprites =
+        parseDefaultSprites(spriteText);
+
+    for(const type of creepTypes)
+    {
+        if(sprites[type.rawId])
+        {
+            type.spriteMatrix =
+                sprites[type.rawId];
+        }
+
+        type.noRotate =
+            SPRITE_NO_ROTATE.includes(type.rawId);
+    }
+
+    creepTypesReady = true;
+
+    console.log(
+        "loaded creep types:",
+        creepTypes.length,
+        creepTypes
+    );
+})
+.catch(err =>
+{
+    console.error(
+        "failed to load " +
+        CREEP_FILE_PATH,
+        err
+    );
+});
+
+// --------------------------------
+// DEFAULT SPRITE PARSER
+// --------------------------------
+// reads the "default creep sprites" section of 201-custom_creep_file.txt:
+//
+//     creep03: sprite
+//     5;5
+//     6;6
+//
+// one row per line, cells separated by ";", a blank line ends a sprite.
+// returns { creep03: [[5,5],[6,6]], ... } with every row padded to the
+// widest so the matrix is always rectangular
+
+function parseDefaultSprites(text)
+{
+    const sprites = {};
+
+    if(!text)
+    {
+        return sprites;
+    }
+
+    let inSection = false;
+    let current = null;
+    let rows = [];
+
+    function flush()
+    {
+        if(current && rows.length > 0)
+        {
+            let width = 0;
+
+            for(const row of rows)
+            {
+                width = Math.max(width, row.length);
             }
+
+            sprites[current] =
+                rows.map(
+                    row =>
+                    {
+                        const out = [];
+
+                        for(let x = 0; x < width; x++)
+                        {
+                            const v = row[x];
+
+                            // out-of-range cells become transparent
+                            out.push(
+                                Number.isInteger(v) &&
+                                v > 0 &&
+                                v < SPRITE_PALETTE.length
+                                    ? v
+                                    : 0
+                            );
+                        }
+
+                        return out;
+                    }
+                );
         }
-        if (currentCreep !== null && matrix.length > 0) {
-            defaultSprites[currentCreep] = matrix;
+
+        current = null;
+        rows = [];
+    }
+
+    for(const raw of text.split(/\r?\n/))
+    {
+        const line = raw.trim();
+
+        if(!inSection)
+        {
+            if(/^default creep sprites/i.test(line))
+            {
+                inSection = true;
+            }
+
+            continue;
         }
-        
-        // Now that sprites are loaded, load the main creep file
-        return fetch(CREEP_FILE_PATH);
-    })
-    .then(res => res.text())
-    .then(text => {
-        creepTypes = parseCreepFile(text);
-        creepTypesReady = true;
-        console.log("loaded creep types & matrices:", creepTypes.length);
-    })
-    .catch(err => console.error("failed to load creep files", err));
-// ======================= REPLACE TO HERE =======================
+
+        const header =
+            line.match(/^(creep\d+)\s*:\s*sprite\s*$/i);
+
+        if(header)
+        {
+            flush();
+
+            current = header[1].toLowerCase();
+
+            continue;
+        }
+
+        if(/^-?\d+(\s*;\s*-?\d+)*$/.test(line))
+        {
+            if(current)
+            {
+                rows.push(
+                    line.split(";").map(s => parseInt(s, 10))
+                );
+            }
+
+            continue;
+        }
+
+        if(line === "")
+        {
+            flush();
+
+            continue;
+        }
+
+        if(/^=+$/.test(line))
+        {
+            // the rule right after the section title is just
+            // decoration; one after sprites have started ends it
+
+            if(Object.keys(sprites).length === 0 && !current)
+            {
+                continue;
+            }
+
+            flush();
+
+            break;
+        }
+
+        // any other text is the next section (abilities...)
+
+        flush();
+
+        break;
+    }
+
+    flush();
+
+    return sprites;
+}
 
 // --------------------------------
 // FIRST NUMBER
@@ -174,27 +375,6 @@ function parseSize(
         w: parseFloat(match[1]),
         h: parseFloat(match[3])
     };
-}
-
-// --------------------------------
-// ABILITY PARSER
-// --------------------------------
-
-function parseSpawnOnDeath(str)
-{
-    if(!str)
-    {
-        return 0;
-    }
-
-    const match =
-        str.match(
-            /spawn\s+(\d+)\s+solder/i
-        );
-
-    return match
-        ? parseInt(match[1], 10)
-        : 0;
 }
 
 // --------------------------------
@@ -314,7 +494,7 @@ function parseCreepFile(text)
         {
             const kv =
                 line.match(
-                    /^([A-Za-z0-9 ]+?)\s*:\s*(.+)$/
+                    /^([A-Za-z0-9_-]+(?:\s+[A-Za-z0-9_-]+)*?)\s*:\s*(.+)$/
                 );
 
             if(kv)
@@ -325,7 +505,12 @@ function parseCreepFile(text)
                 const value =
                     kv[2].trim();
 
-                current.fields[key] = value;
+                // Handle multiple ability lines (like the airships)
+                if (key === "ability" && current.fields[key]) {
+                    current.fields[key] += " | " + value;
+                } else {
+                    current.fields[key] = value;
+                }
             }
         }
     }
@@ -357,17 +542,23 @@ function parseCreepFile(text)
             const gm03Flag =
                 /^yes/i.test(f["gm03"] || "");
 
-			// ======================= REPLACE FROM HERE =======================
+            // Extract the new standardized fields
+            const abilityStr = f["ability"] || "";
+            const isVehicle = /vehicle/i.test(f["creep-type"] || "");
+            const crewStr = f["vehicle"] || "0";
+            const crewNum = parseInt(crewStr, 10) || 0;
+
             return {
                 key: "t" + i,
-
                 rawId: t.rawId,
-
                 name: t.name,
-
-                // Attach the default matrix if it exists
-                spriteMatrix: defaultSprites[i] || null,
-// ======================= REPLACE TO HERE =======================
+                
+                // New standard fields for the engine & editor
+                creepType: isVehicle ? "vehicle" : "troop",
+                crew: crewNum,
+                ability: abilityStr,
+                requiresProximity: /soft-target|proximity fuse can damage/i.test(abilityStr),
+                isSoftTarget: !isVehicle,
 
                 hp:
                     firstNumber(f["hp"], 1),
@@ -418,26 +609,14 @@ function parseCreepFile(text)
 
                 gm03: gm03Flag,
 
-                // --------------------
-                // WIND
-                // --------------------
-                // GM3-exclusive creeps are airborne
-                // (paratroopers, planes, blimps) - they
-                // get pushed by wind. GM1 ground units
-                // (soldiers, vehicles) don't, even if a
-                // creep type happens to be flagged for
-                // both modes, since that's a ground-first
-                // design and wind only makes sense once
-                // something's actually in the air.
-
                 windAffected:
                     gm03Flag && !gm01Flag,
 
-                spawnOnDeath:
-                    parseSpawnOnDeath(f["ability"]),
+                // Use the crew count for the spawn on death logic
+                spawnOnDeath: crewNum,
 
                 spawnWithId:
-                    parseSpawnWith(f["ability"]),
+                    parseSpawnWith(abilityStr),
 
                 color:
                     COLOR_PALETTE[i % COLOR_PALETTE.length],
@@ -447,65 +626,3 @@ function parseCreepFile(text)
         }
     );
 }
-/*
-
-==============================================================================
-FUTURE FEATURE - MATRIX SPRITE RENDERING
-==============================================================================
-
-Paste these variables and function into draw.js when the new UI is ready.
-
-const GAME_COLOR_PALETTE = [
-    "#00000000", // 0: Transparent
-    "#00ff00",   // 1: Lime
-    "#ff0000",   // 2: Red
-    "#00ffff",   // 3: Cyan
-    "#0000ff",   // 4: Blue
-    "#ffa500",   // 5: Orange
-    "#8b4513",   // 6: SaddleBrown
-    "#ffff00",   // 7: Yellow
-    "#ffd700",   // 8: Gold
-    "#cd853f",   // 9: Peru
-    "#add8e6",   // 10: LightBlue
-    "#c0c0c0",   // 11: Silver
-    "#808080",   // 12: Gray
-    "#ffffff",   // 13: White
-    "#000000"    // 14: Black
-];
-
-function drawCreepMatrix(c)
-{
-    if (!c.spriteMatrix || c.spriteMatrix.length === 0) {
-        ctx.fillStyle = "magenta"; // Error color
-        ctx.fillRect(c.x - 2, c.y - 2, 4, 4);
-        return;
-    }
-
-    ctx.save();
-    ctx.translate(c.x, c.y);
-    
-    const cols = c.spriteMatrix[0].length;
-    const rows = c.spriteMatrix.length;
-    
-    ctx.rotate(c.angle + Math.PI / 2);
-
-    for (let y = 0; y < rows; y++) {
-        for (let x = 0; x < cols; x++) {
-            const colorId = c.spriteMatrix[y][x];
-            if (colorId > 0) {
-                ctx.fillStyle = GAME_COLOR_PALETTE[colorId];
-                ctx.fillRect(
-                    x - (cols / 2), 
-                    y - (rows / 2), 
-                    1, 
-                    1
-                );
-            }
-        }
-    }
-
-    ctx.restore();
-}
-
-==============================================================================
-*/

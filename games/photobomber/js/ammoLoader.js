@@ -62,7 +62,7 @@ function firstNumber(
         : fallback;
 }
 
-function yesNo(
+function ammoYesNo(
     value
 )
 {
@@ -301,7 +301,7 @@ function parseAmmoFile(
                 // fixed effect-wide duration
 
                 dustDamage:
-                    yesNo(f["dust damage"]),
+                    ammoYesNo(f["dust damage"]),
 
                 dustSize:
                     firstNumber(
@@ -324,7 +324,7 @@ function parseAmmoFile(
                 // rather than silently dropped
 
                 flashDamage:
-                    yesNo(f["flash damage"]),
+                    ammoYesNo(f["flash damage"]),
 
                 flashSize:
                     firstNumber(
@@ -409,16 +409,25 @@ function parseAmmoFile(
                         /kills\s+(\d+)\s+crew/i
                     ),
 
+                // bomb03: "releases 100 shells" - how many
+                // sub-munitions the cluster bomb scatters
+
+                releaseShells:
+                    parseCountAbility(
+                        abilities,
+                        /releases\s+(\d+)\s+shells/i
+                    ),
+
                 upgrade01:
                     Array.isArray(f["upgrade01"])
                         ? f["upgrade01"].join("; ")
                         : (f["upgrade01"] || ""),
 
                 gm01:
-                    yesNo(f["gm01"]),
+                    ammoYesNo(f["gm01"]),
 
                 gm03:
-                    yesNo(f["gm03"]),
+                    ammoYesNo(f["gm03"]),
 
                 rawFields: f
             };

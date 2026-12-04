@@ -796,15 +796,17 @@ draw(ctx)
         );
     }
 
-    ctx.fillStyle =
-        "rgba(0,0,0,0.75)";
-
+    // ======================= REPLACE FROM HERE =======================
+    // Change 0.75 to 0.50 to let the background image shine through
+    ctx.fillStyle = "rgba(0,0,0,0.50)"; 
+    
     ctx.fillRect(
         0,
         0,
         canvas.width,
         canvas.height
     );
+// ======================= REPLACE TO HERE =======================
 	ctx.fillStyle =
     "#d8b46a";
 
@@ -972,33 +974,23 @@ for(
     ctx.stroke();
 }
 
+// ======================= REPLACE FROM HERE =======================
 //--------------------------------------
 // mercury
 //--------------------------------------
 
+const levelHeights = [242, 430, 620, 805];
 
-const levelHeights =
-[
-    242,
-    430,
-    620,
-    805
-];
+// Clamp the index so it never goes out of bounds if someone hits level 5
+let levelIndex = Math.max(0, level - 1);
+if (levelIndex >= levelHeights.length) {
+    levelIndex = levelHeights.length - 1;
+}
 
-
-const mercuryHeight =
-    levelHeights[
-        Math.max(
-            0,
-            level - 1
-        )
-    ];
+const mercuryHeight = levelHeights[levelIndex];
 
 // fill from bottom of screen upward
-
-ctx.fillStyle =
-    "#9da3a8";
-
+ctx.fillStyle = "#9da3a8";
 ctx.fillRect(
     x + 3,
     canvas.height,
@@ -1007,16 +999,14 @@ ctx.fillRect(
 );
 
 // mercury highlight
-
-ctx.fillStyle =
-    "rgba(255,255,255,0.35)";
-
+ctx.fillStyle = "rgba(255,255,255,0.35)";
 ctx.fillRect(
     x + 5,
     canvas.height,
     4,
     -mercuryHeight
 );
+// ======================= REPLACE TO HERE =======================
 
 //--------------------------------------
 // bladder pump
@@ -1117,6 +1107,7 @@ ctx.fill();
 
 
 
+// ======================= REPLACE FROM HERE =======================
 //--------------------------------------
 // vertical label
 //--------------------------------------
@@ -1132,6 +1123,7 @@ ctx.rotate(
     -Math.PI / 2
 );
 
+ctx.fillStyle = "#d8b46a"; // <--- BRIGHT GOLD TEXT ADDED HERE
 
 ctx.font =
     "18px Georgia";
@@ -1146,6 +1138,8 @@ ctx.fillText(
 );
 
 ctx.restore();
+// ======================= REPLACE TO HERE =======================
+
 
 } // end tube loop
 
@@ -1196,6 +1190,14 @@ super.draw(ctx);
     ];
 }
 // end
+        // a fresh save has upgrades: {} so every level reads back as
+        // undefined. level 1 = nothing bought, so anything missing is 1
+
+        this.levels =
+            this.levels.map(
+                v => (Number.isFinite(v) && v >= 1) ? v : 1
+            );
+
         console.log(
             "UPGRADE OPEN"
         );

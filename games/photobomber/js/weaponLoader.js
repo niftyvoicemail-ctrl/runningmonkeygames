@@ -209,6 +209,14 @@ function parseWeaponFile(
                         1
                     ),
 
+                // raw text ("1 round every 2 seconds per
+                // barrel") - the number above can't tell
+                // "10 rounds/second" from "every 2 seconds",
+                // so mounts.js parses this instead
+
+                fireRateText:
+                    f["fire rate"] || "",
+
                 gm01:
                     yesNo(f["gm01"]),
 
@@ -347,8 +355,16 @@ function initializeWeaponSystem()
     currentAmmoId =
         weapons[0].ammoTypes[0];
 
-    weaponUpgrade01 = 0;
-    weaponUpgrade02 = 0;
+    // upgrade levels live per weapon in mounts.js
+    if(typeof syncUpgradeGlobals === "function")
+    {
+        syncUpgradeGlobals();
+    }
+    else
+    {
+        weaponUpgrade01 = 0;
+        weaponUpgrade02 = 0;
+    }
 
     updateWeaponButton();
     updateAmmoButton();
@@ -385,8 +401,19 @@ weaponBtn.addEventListener(
         currentAmmoId =
             weapon.ammoTypes[0];
 
-        weaponUpgrade01 = 0;
-        weaponUpgrade02 = 0;
+        // each weapon keeps its own upgrade levels now, so this
+        // just shows the selected weapon's levels. resetting
+        // here would drop the machine gun back to one barrel
+        // whenever the cannon was selected
+        if(typeof syncUpgradeGlobals === "function")
+        {
+            syncUpgradeGlobals();
+        }
+        else
+        {
+            weaponUpgrade01 = 0;
+            weaponUpgrade02 = 0;
+        }
 
         updateWeaponButton();
         updateAmmoButton();
@@ -413,12 +440,22 @@ ammoBtn.addEventListener(
             return;
         }
 
-        currentAmmoIndex =
-            (currentAmmoIndex + 1) %
-            weapon.ammoTypes.length;
+        // ammo now comes from each mount's clip queue. until the
+        // loadout screen is linked this button just cycles a test
+        // override: mixed loadout -> every clip = ammo A -> B -> C
+        if(typeof cycleTestAmmo === "function")
+        {
+            cycleTestAmmo(weapon.id);
+        }
+        else
+        {
+            currentAmmoIndex =
+                (currentAmmoIndex + 1) %
+                weapon.ammoTypes.length;
 
-        currentAmmoId =
-            weapon.ammoTypes[currentAmmoIndex];
+            currentAmmoId =
+                weapon.ammoTypes[currentAmmoIndex];
+        }
 
         updateAmmoButton();
     }
@@ -429,7 +466,9 @@ upgrade01Btn.addEventListener(
     () =>
     {
         weaponUpgrade01 =
-            (weaponUpgrade01 + 1) % 4;
+            typeof bumpUpgrade === "function"
+                ? bumpUpgrade(currentWeaponId, 1)
+                : (weaponUpgrade01 + 1) % 4;
 
         updateUpgradeButtons();
 
@@ -442,7 +481,9 @@ upgrade02Btn.addEventListener(
     () =>
     {
         weaponUpgrade02 =
-            (weaponUpgrade02 + 1) % 4;
+            typeof bumpUpgrade === "function"
+                ? bumpUpgrade(currentWeaponId, 2)
+                : (weaponUpgrade02 + 1) % 4;
 
         updateUpgradeButtons();
 
@@ -479,7 +520,9 @@ function updateAmmoButton()
     }
 
     ammoBtn.textContent =
-        "Ammo: " + ammo.name;
+        typeof getTestAmmoLabel === "function"
+            ? "Ammo: " + getTestAmmoLabel(currentWeaponId)
+            : "Ammo: " + ammo.name;
 }
 // end
 

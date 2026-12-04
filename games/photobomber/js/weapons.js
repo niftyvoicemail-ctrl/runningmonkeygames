@@ -1,6 +1,9 @@
 // =====================================================
 // WEAPONS
 // =====================================================
+// firing itself (barrels, bays, clips, reloads, rates) now lives
+// in mounts.js. this file is the input side: mouse state, base
+// placement, and the sound helper the mounts call.
 
 const DANGER_MARKER_FRAMES = 60;
 
@@ -11,26 +14,15 @@ const DANGER_MARKER_FRAMES = 60;
 let pendingHitAmmoId = null;
 
 // =====================================================
-// AUTOMATIC FIRE
+// TRIGGER STATE
 // =====================================================
+// mouseDown   - held, for automatic fire
+// triggerEdge - true for one frame after a fresh press, for
+//               semi-automatic weapons. mounts.js consumes it.
 
 let mouseDown = false;
 
-let weaponCooldown = 0;
-
-let roundsFired = 0;
-
-let reloading = false;
-
-let reloadTimer = 0;
-
-// end
-
-// =====================================================
-// MACHINEGUN UPGRADES
-// =====================================================
-
-let machinegunBarrels = 1;
+let triggerEdge = false;
 
 // =====================================================
 // AUDIO
@@ -57,133 +49,41 @@ function getCurrentAmmo()
     );
 }
 
-function upgradeMachinegunBarrels()
-{
-    machinegunBarrels =
-        Math.min(
-            4,
-            machinegunBarrels + 1
-        );
-
-    console.log(
-        "barrels:",
-        machinegunBarrels
-    );
-}
-
 // =====================================================
-// DETERMINE ATTACK VALUES
+// FIRE SOUND
 // =====================================================
+// takes the weapon to play so each mount can sound as its
+// own weapon type, falling back to the selected weapon
 
-function buildAttack()
+function playWeaponSound(weapon)
 {
-    const weapon =
+    const w =
+        weapon ||
         getCurrentWeapon();
 
-    const ammo =
-        getCurrentAmmo();
-
-    if(
-        !weapon ||
-        !ammo
-    )
-    {
-        pendingHitDamage = 1;
-        pendingHitRadius = 25;
-        pendingHitAmmoId = null;
-        return;
-    }
-
-    pendingHitDamage =
-        ammo.damageHit || 1;
-
-    pendingHitRadius =
-        ammo.splashRadius || 25;
-
-    pendingHitAmmoId =
-        ammo.id;
-
-    // -------------------------
-    // MACHINEGUN
-    // -------------------------
-
-    if(
-        weapon.id ===
-        "weapon01"
-    )
-    {
-        pendingHitRadius =
-            Math.max(
-                10,
-                ammo.splashRadius
-            );
-    }
-
-    // -------------------------
-    // HOWITZER
-    // -------------------------
-
-    if(
-        weapon.id ===
-        "weapon02"
-    )
-    {
-        pendingHitRadius =
-            Math.max(
-                30,
-                ammo.splashRadius
-            );
-    }
-
-    // -------------------------
-    // BOMB
-    // -------------------------
-
-    if(
-        weapon.id ===
-        "weapon03"
-    )
-    {
-        pendingHitRadius =
-            Math.max(
-                60,
-                ammo.splashRadius
-            );
-    }
-}
-
-// =====================================================
-// FIRE WEAPON
-// =====================================================
-
-function playWeaponSound()
-{
-    const weapon =
-        getCurrentWeapon();
-
-    if(!weapon)
+    if(!w)
     {
         return;
     }
 
-    if(!weapon.bang)
+    if(!w.bang)
     {
         return;
     }
 
     console.log(
         "BANG!",
-        weapon.bang
+        w.bang
     );
 
     const sound =
         new Audio(
             "assets/" +
-            weapon.bang
+            w.bang
         );
 
     sound.volume =
-        weapon.bangVolume;
+        w.bangVolume;
 
     sound.play().catch(
         err =>
@@ -196,232 +96,20 @@ function playWeaponSound()
     );
 }
 
-function fireWeapon(
-    x,
-    y
-)
-{
-    buildAttack();
-	
-	const ammo =
-    getCurrentAmmo();
-
-if(
-    typeof scheduleAmmoImpact ===
-    "function"
-)
-{
-    scheduleAmmoImpact(
-        ammo,
-        x,
-        y
-    );
-}
-// end
-
-    playWeaponSound();
-
-   
-    pendingHitX = x;
-    pendingHitY = y;
-}
-
 // =====================================================
 // AUTOMATIC FIRE UPDATE
 // =====================================================
-
-function getBarrelCount()
-{
-    return weaponUpgrade01 + 1;
-}
-// end
-
-function getMagazineSize()
-{
-    switch(weaponUpgrade02)
-    {
-        case 0:
-            return 50;
-
-        case 1:
-            return 100;
-
-        case 2:
-            return 150;
-
-        case 3:
-            return Infinity;
-    }
-
-    return 50;
-}
-// end
-
-function playReloadSound()
-{
-    const weapon =
-        getCurrentWeapon();
-
-    if(!weapon)
-    {
-        return;
-    }
-
-    // no reload_sound line in
-    // 300-weapon_file.txt for this
-    // weapon - nothing to play
-
-    if(!weapon.reloadSound)
-    {
-        return;
-    }
-
-    const barrels =
-        getBarrelCount();
-
-    for(
-        let i = 0;
-        i < barrels;
-        i++
-    )
-    {
-        setTimeout(
-            () =>
-            {
-                const sound =
-                    new Audio(
-                        "assets/" +
-                        weapon.reloadSound
-                    );
-
-                sound.volume =
-                    weapon.reloadVolume;
-
-                sound.play().catch(
-                    err =>
-                    {
-                        console.error(
-                            "reload sound error",
-                            err
-                        );
-                    }
-                );
-            },
-
-            i * 500
-        );
-    }
-}
-// end
+// update.js already calls this every frame
 
 function updateWeaponFire()
 {
-	if(reloading)
-{
-    reloadTimer--;
-
     if(
-        reloadTimer <= 0
+        typeof updateMounts ===
+        "function"
     )
     {
-        reloading = false;
-
-        roundsFired = 0;
+        updateMounts();
     }
-
-    return;
-}
-    if(
-        weaponCooldown > 0
-    )
-    {
-        weaponCooldown--;
-    }
-
-    // -------------------------
-    // MACHINEGUN ONLY
-    // -------------------------
-
-    if(
-        currentWeaponId !==
-        "weapon01"
-    )
-    {
-        return;
-    }
-
-    if(
-        !mouseDown
-    )
-    {
-        return;
-    }
-
-    if(
-        weaponCooldown > 0
-    )
-    {
-        return;
-    }
-
- const barrelCount =
-    getBarrelCount();
-
-for(
-    let i = 0;
-    i < barrelCount;
-    i++
-)
-{
-    fireWeapon(
-        mouseX +
-        (
-            Math.random() -
-            0.5
-        ) * 6,
-
-        mouseY +
-        (
-            Math.random() -
-            0.5
-        ) * 6
-    );
-
-    roundsFired++;
-}   
-
-const magazineSize =
-    getMagazineSize();
-
-if(
-    roundsFired >=
-    magazineSize
-)
-{
-    reloading = true;
-
-    reloadTimer =
-        30 *
-        barrelCount;
-
-    playReloadSound();
-}
-
-  
-
-    // 60fps / 10 rounds sec
-
-    weaponCooldown =
-    Math.max(
-        1,
-        Math.round(
-            60 /
-            (
-                10 *
-                machinegunBarrels
-            )
-        )
-    );
 }
 
 // =====================================================
@@ -433,6 +121,8 @@ canvas.addEventListener(
     () =>
     {
         mouseDown = true;
+
+        triggerEdge = true;
     }
 );
 
@@ -453,8 +143,10 @@ canvas.addEventListener(
 );
 
 // =====================================================
-// CLICK FIRE
+// CLICK - BASE PLACEMENT
 // =====================================================
+// firing no longer happens on click. the first click of a run
+// places the base; shots come from the press itself
 
 canvas.addEventListener(
     "click",
@@ -471,10 +163,6 @@ canvas.addEventListener(
             e.clientY -
             rect.top;
 
-        // -------------------------
-        // PLACE BASE
-        // -------------------------
-
         if(
             waitingForBasePlacement
         )
@@ -488,31 +176,7 @@ canvas.addEventListener(
 
             waitingForBasePlacement =
                 false;
-
-            return;
         }
-
-        // -------------------------
-        // MACHINEGUN
-        // automatic fire handles it
-        // -------------------------
-
-        if(
-            currentWeaponId ===
-            "weapon01"
-        )
-        {
-            return;
-        }
-
-        // -------------------------
-        // HOWITZER / BOMB
-        // -------------------------
-
-        fireWeapon(
-            x,
-            y
-        );
     }
 );
 

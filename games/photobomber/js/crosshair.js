@@ -29,16 +29,20 @@ canvas.addEventListener(
     "mousemove",
     e =>
     {
-        const rect =
-            canvas.getBoundingClientRect();
+        // scaled to the logical canvas (hud.js) - the canvas is
+        // drawn smaller or larger than its pixel size in gameplay
 
-        mouseX =
-            e.clientX -
-            rect.left;
+        const p =
+            typeof canvasPoint === "function"
+                ? canvasPoint(e)
+                : {
+                    x: e.clientX - canvas.getBoundingClientRect().left,
+                    y: e.clientY - canvas.getBoundingClientRect().top
+                };
 
-        mouseY =
-            e.clientY -
-            rect.top;
+        mouseX = p.x;
+
+        mouseY = p.y;
     }
 );
 

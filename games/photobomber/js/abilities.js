@@ -446,5 +446,16 @@ function applyCreepAbilities(c)
         case "creep06":
             applyTankAbility(c);
             break;
+
+        // custom creeps have no rawId case of their own. the editor's
+        // DIGGER ability reuses the soldier's shelter seeking
+
+        default:
+            if(c.digger)
+            {
+                applyShelterBehavior(c);
+            }
+
+            break;
     }
 }

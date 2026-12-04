@@ -133,6 +133,45 @@ function buildCreep(type, x, y)
             type.windAffected || false,
 
         // ------------------------
+        // LOOK
+        // ------------------------
+        // the colour matrix draw.js paints. null draws a dot in
+        // the creep's colour instead
+
+        spriteMatrix:
+            type.spriteMatrix || null,
+
+        noRotate:
+            type.noRotate || false,
+
+        // ------------------------
+        // CUSTOM CREEP FLAGS & COMBAT FLAGS
+        // ------------------------
+
+        isCustom:
+            type.isCustom || false,
+
+        // can dig foxholes (the editor's DIGGER ability)
+
+        digger:
+            type.digger || false,
+
+        // what drops out when this is destroyed with crew inside:
+        // soldiers on the ground, paratroopers in the air
+
+        crewTypeId:
+            type.crewTypeId || "creep01",
+
+        // NEW: combat rules from the new creepLoader parser
+        // 1. Airships need proximity fuses to take damage
+        requiresProximity: 
+            type.requiresProximity || false,
+            
+        // 2. AP rounds pass through soft targets without damaging them
+        isSoftTarget: 
+            type.isSoftTarget || false,
+
+        // ------------------------
         // SCORING
         // ------------------------
 

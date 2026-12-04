@@ -65,7 +65,14 @@ function update()
 
     if(creepTypesReady)
     {
-        for(const type of creepTypes)
+        // the ten defaults plus this save's custom creeps
+
+        const spawnTypes =
+            typeof gameCreepTypes === "function"
+                ? gameCreepTypes()
+                : creepTypes;
+
+        for(const type of spawnTypes)
         {
             if(!type[ACTIVE_GAME_MODE])
             {
@@ -213,11 +220,14 @@ function update()
 
     if(c.spawnOnDeath > 0)
     {
+        // the crew that drops out: soldiers on the ground, paratroopers
+        // for an air creep (custom creeps carry their own crewTypeId)
+
         const soldierType =
             creepTypes.find(
                 t =>
                 t.rawId ===
-                "creep01"
+                (c.crewTypeId || "creep01")
             );
 
         if(soldierType)
@@ -267,8 +277,10 @@ if(playerBase)
 
     if(dist < BASE_RADIUS)
     {
+        // same scale as score: a creep that gets through costs
+        // exactly what it would have been worth
         antiScore +=
-            c.points * 100;
+            c.points;
 
         c.dead = true;
 
@@ -609,6 +621,45 @@ if(dangerTimer > 0)
 }
 
 // end
+
+        // ----------------------------
+        // FIRE DANGER
+        // ----------------------------
+        // burning ground counts as danger, same CR3 response as an
+        // impact: the braver (lower CR3) the creep, the less it cares
+
+        {
+            const fireResponse =
+                (c.CR3 - 5) / 4;
+
+            if(
+                fireResponse > 0 &&
+                typeof getNearestFire === "function"
+            )
+            {
+                const fire =
+                    getNearestFire(
+                        c.x,
+                        c.y,
+                        FIRE_DANGER_RADIUS
+                    );
+
+                if(fire && fire.dist > 0)
+                {
+                    c.dx +=
+                        ((c.x - fire.x) / fire.dist) *
+                        fireResponse *
+                        0.20;
+
+                    c.dy +=
+                        ((c.y - fire.y) / fire.dist) *
+                        fireResponse *
+                        0.20;
+                }
+            }
+        }
+
+        // end
 
         // ----------------------------
         // CR4 WANDERING

@@ -1,39 +1,11 @@
 // =====================================================
 // CAMERA CAPTURE
 // =====================================================
-// ported from PhotoBlaster's web build (openCam /
-// gotStream / doSnap). Same fallback order: try the
-// rear camera first, fall back to any camera, fall back
-// to a clear error message pointing at the manual
-// "Load Map Image" file picker (already in map.js) if
-// no camera is available at all.
-//
-// on capture, the frame is drawn onto an offscreen
-// canvas and handed to mapImage via a data URL - from
-// there the existing map.js pipeline (mapImage.onload ->
-// findDarkSpots()) picks it up exactly like it would a
-// picked file or the old sample JPG. nothing downstream
-// needs to know or care where the image came from.
 
-const cameraOverlay =
-    document.getElementById(
-        "cameraOverlay"
-    );
-
-const cameraStatus =
-    document.getElementById(
-        "cameraStatus"
-    );
-
-const camVideo =
-    document.getElementById(
-        "camVideo"
-    );
-
-const takePhotoBtn =
-    document.getElementById(
-        "takePhotoBtn"
-    );
+const cameraOverlay = document.getElementById("cameraOverlay");
+const cameraStatus = document.getElementById("cameraStatus");
+const camVideo = document.getElementById("camVideo");
+const takePhotoBtn = document.getElementById("takePhotoBtn");
 
 let camStream = null;
 
@@ -43,36 +15,15 @@ let camStream = null;
 
 function openCam()
 {
-    if(
-        !navigator.mediaDevices ||
-        !navigator.mediaDevices.getUserMedia
-    )
+    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia)
     {
-        showCameraFallback(
-            "This browser doesn't support camera access.\n" +
-            "Use \"Load Map Image\" instead once the game loads."
-        );
-
+        showCameraFallback("This browser doesn't support camera access.\nPlease load a photo from your device.");
         return;
     }
 
     navigator.mediaDevices.getUserMedia(
         {
-            video:
-            {
-                facingMode:
-                {
-                    ideal: "environment"
-                },
-                width:
-                {
-                    ideal: 1920
-                },
-                height:
-                {
-                    ideal: 1080
-                }
-            },
+            video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } },
             audio: false
         }
     )
@@ -80,58 +31,22 @@ function openCam()
         .catch(() =>
         {
             // rear camera not available - try any camera
-
             navigator.mediaDevices.getUserMedia(
                 {
-                    video:
-                    {
-                        width:
-                        {
-                            ideal: 1920
-                        },
-                        height:
-                        {
-                            ideal: 1080
-                        }
-                    },
+                    video: { width: { ideal: 1920 }, height: { ideal: 1080 } },
                     audio: false
                 }
             )
                 .then(gotStream)
                 .catch(err =>
                 {
-                    let msg =
-                        "No camera found.\n" +
-                        "Use \"Load Map Image\" instead once the game loads.";
-
-                    if(
-                        err.name === "NotAllowedError" ||
-                        err.name === "PermissionDeniedError"
-                    )
-                    {
-                        msg =
-                            "Camera access blocked.\n" +
-                            "Allow it in your browser settings, or use \"Load Map Image\" instead.";
+                    let msg = "No camera found.\nPlease load a photo from your device.";
+                    if(err.name === "NotAllowedError" || err.name === "PermissionDeniedError") {
+                        msg = "Camera access blocked.\nPlease load a photo from your device.";
                     }
-                    else if(err.name === "NotFoundError")
-                    {
-                        msg =
-                            "No webcam detected.\n" +
-                            "Use \"Load Map Image\" instead once the game loads.";
+                    else if(err.name === "NotReadableError") {
+                        msg = "Camera is in use by another app.\nPlease load a photo instead.";
                     }
-                    else if(err.name === "NotReadableError")
-                    {
-                        msg =
-                            "Camera is in use\n" +
-                            "by another app right now.";
-                    }
-                    else
-                    {
-                        msg =
-                            "Camera error: " +
-                            err.name;
-                    }
-
                     showCameraFallback(msg);
                 });
         });
@@ -144,47 +59,37 @@ function openCam()
 function gotStream(stream)
 {
     camStream = stream;
-
     camVideo.srcObject = stream;
 
     camVideo.onplaying = () =>
     {
         takePhotoBtn.disabled = false;
-
-        cameraStatus.textContent =
-            "Point the camera, then take your photo";
+        cameraStatus.textContent = "Point the camera, then take your photo";
     };
 
     camVideo.play().catch(() => {});
 }
 
 // --------------------------------
-// CAMERA UNAVAILABLE
+// CAMERA UNAVAILABLE / FALLBACK
 // --------------------------------
 
 function showCameraFallback(msg)
 {
     cameraStatus.textContent = msg;
-
     takePhotoBtn.disabled = true;
+    takePhotoBtn.style.display = "none"; // Hide "Take Photo" if the camera failed
 }
 
 // --------------------------------
 // STOP CAMERA
 // --------------------------------
-// called right after a successful snap so the camera
-// isn't still running in the background during play.
 
 function stopCam()
 {
     if(camStream)
     {
-        camStream
-            .getTracks()
-            .forEach(
-                track => track.stop()
-            );
-
+        camStream.getTracks().forEach(track => track.stop());
         camStream = null;
     }
 }
@@ -195,65 +100,62 @@ function stopCam()
 
 function doSnap()
 {
-    if(!camVideo.videoWidth)
-    {
-        return;
-    }
+    if(!camVideo.videoWidth) return;
 
-    const tmp =
-        document.createElement(
-            "canvas"
-        );
+    const tmp = document.createElement("canvas");
+    tmp.width = camVideo.videoWidth;
+    tmp.height = camVideo.videoHeight;
+    tmp.getContext("2d").drawImage(camVideo, 0, 0);
 
-    tmp.width =
-        camVideo.videoWidth;
-
-    tmp.height =
-        camVideo.videoHeight;
-
-    tmp.getContext("2d")
-        .drawImage(
-            camVideo,
-            0,
-            0
-        );
-
-    mapImage.src =
-        tmp.toDataURL(
-            "image/jpeg",
-            0.9
-        );
+    mapImage.src = tmp.toDataURL("image/jpeg", 0.9);
 
     stopCam();
-
-    cameraOverlay.classList.add(
-        "hidden"
-    );
+    cameraOverlay.classList.add("hidden");
 }
 
-takePhotoBtn.addEventListener(
-    "click",
-    doSnap
-);
+takePhotoBtn.addEventListener("click", doSnap);
 
 // --------------------------------
 // START CAMERA CAPTURE
 // --------------------------------
-// the camera no longer opens at page load - the menus
-// need the screen first, and the overlay sits at
-// z-index 30 so it would cover them. index.html's
-// startGameplay() calls this once a game mode is chosen.
 
 function startCameraCapture()
 {
-    cameraOverlay.classList.remove(
-        "hidden"
-    );
-
-    cameraStatus.textContent =
-        "Requesting camera access...";
-
+    cameraOverlay.classList.remove("hidden");
+    cameraStatus.textContent = "Requesting camera access...";
+    
     takePhotoBtn.disabled = true;
+    takePhotoBtn.style.display = "block"; // Reset in case it was hidden
+
+    // Create the "Load from Device" button if it doesn't exist yet
+    let loadBtn = document.getElementById("loadPhotoBtn");
+    if (!loadBtn) {
+        loadBtn = document.createElement("button");
+        loadBtn.id = "loadPhotoBtn";
+        loadBtn.textContent = "OR LOAD PHOTO FROM DEVICE";
+        loadBtn.style.marginTop = "20px";
+        loadBtn.style.padding = "14px 28px";
+        loadBtn.style.fontSize = "18px";
+        loadBtn.style.cursor = "pointer";
+        loadBtn.style.fontFamily = "inherit";
+        
+        // When clicked, open the hidden file picker from index.html
+        loadBtn.addEventListener("click", () => {
+            const fileInput = document.getElementById("mapPickerInput");
+            if (fileInput) fileInput.click();
+        });
+
+        cameraOverlay.appendChild(loadBtn);
+
+        // When a file is selected, close the camera overlay automatically
+        const fileInput = document.getElementById("mapPickerInput");
+        if (fileInput) {
+            fileInput.addEventListener("change", () => {
+                cameraOverlay.classList.add("hidden");
+                stopCam();
+            });
+        }
+    }
 
     openCam();
 }

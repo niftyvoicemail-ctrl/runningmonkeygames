@@ -65,21 +65,21 @@ class ScreenMenu extends MenuScreen
     //----------------------------------------------------------------------
 
     open()
-{
-    console.log("MENU OPEN");
+    {
+        console.log("MENU OPEN");
 
-    document.body.style.cursor =
-        "default";
+        document.body.style.cursor =
+            "default";
 
-    canvas.style.cursor =
-        "default";
+        canvas.style.cursor =
+            "default";
 
-    this.setLines([
-        " "
-    ]);
+        this.setLines([
+            " "
+        ]);
 
-    this.refresh();
-}
+        this.refresh();
+    }
 	
     //----------------------------------------------------------------------
     // refresh
@@ -161,38 +161,38 @@ class ScreenMenu extends MenuScreen
     // slot label
     //----------------------------------------------------------------------
 
-  slotLabel(
-    slot,
-    data
-)
-{
-    if (!data)
+    slotLabel(
+        slot,
+        data
+    )
     {
+        if (!data)
+        {
+            return (
+                "SAVE-" +
+                slot +
+                "    EMPTY"
+            );
+        }
+
+        const saveTime =
+            data.lastPlayedTime ||
+            "0000";
+
+        const saveDate =
+            data.lastPlayedDate ||
+            "2026/01/01";
+
         return (
             "SAVE-" +
             slot +
-            "    EMPTY"
+            "   " +
+            saveTime +
+            "   " +
+            saveDate
         );
     }
-
-    const saveTime =
-        data.lastPlayedTime ||
-        "0000";
-
-    const saveDate =
-        data.lastPlayedDate ||
-        "2026/01/01";
-
-    return (
-        "SAVE-" +
-        slot +
-        "   " +
-        saveTime +
-        "   " +
-        saveDate
-    );
-}
-//end
+    //end
 
     //----------------------------------------------------------------------
     // choose slot
@@ -241,33 +241,48 @@ class ScreenMenu extends MenuScreen
         );
     }
 
-//------------------------------------------------------------------
-// draw
-//------------------------------------------------------------------
+    //----------------------------------------------------------------------
+    // draw (Overridden to remove hover and brighten background)
+    //----------------------------------------------------------------------
 
-draw(ctx)
-{
-    //------------------------------------------------------
-    // background image
-    //------------------------------------------------------
+    draw(ctx)
+    {
+        //------------------------------------------------------
+        // background image
+        //------------------------------------------------------
 
-    if (
-        this.background &&
-        this.background.complete
-    )
-    {
-        ctx.drawImage(
-            this.background,
-            0,
-            0,
-            canvas.width,
-            canvas.height
-        );
-    }
-    else
-    {
+        if (
+            this.background &&
+            this.background.complete
+        )
+        {
+            ctx.drawImage(
+                this.background,
+                0,
+                0,
+                canvas.width,
+                canvas.height
+            );
+        }
+        else
+        {
+            ctx.fillStyle =
+                "#111111";
+
+            ctx.fillRect(
+                0,
+                0,
+                canvas.width,
+                canvas.height
+            );
+        }
+
+        //------------------------------------------------------
+        // dark overlay (Brightened to 0.45)
+        //------------------------------------------------------
+
         ctx.fillStyle =
-            "#111111";
+            "rgba(0,0,0,0.45)";
 
         ctx.fillRect(
             0,
@@ -275,52 +290,78 @@ draw(ctx)
             canvas.width,
             canvas.height
         );
+
+        //------------------------------------------------------
+        // title
+        //------------------------------------------------------
+
+        ctx.fillStyle = "#d8b46a";
+        ctx.textAlign = "center";
+        ctx.font = "bold 64px Georgia";
+
+        ctx.fillText(
+            this.title,
+            canvas.width / 2,
+            90
+        );
+
+        //------------------------------------------------------
+        // draw buttons statically (No hover)
+        //------------------------------------------------------
+
+        this.layout(); // Ensures buttons have up-to-date x, y, w, h
+
+        for (const b of this.buttons)
+        {
+            // Background
+            ctx.fillStyle = "#2a1d10";
+            ctx.fillRect(
+                b.x,
+                b.y,
+                b.w,
+                b.h
+            );
+
+            // Border
+            ctx.strokeStyle = "#d8b46a";
+            ctx.lineWidth = 2;
+            ctx.strokeRect(
+                b.x,
+                b.y,
+                b.w,
+                b.h
+            );
+
+            // Text
+            ctx.fillStyle = "#d8c090";
+            ctx.font = "26px Georgia";
+            ctx.textAlign = "center";
+
+            ctx.fillText(
+                b.label,
+                b.x + b.w / 2,
+                b.y + b.h / 2 + 6
+            );
+
+            // Optional right-aligned value (for ON/OFF toggles)
+            if (b.value !== undefined)
+            {
+                ctx.textAlign = "right";
+
+                ctx.fillStyle = "#6fcf6f";
+
+                ctx.fillText(
+                    b.value,
+                    b.x + b.w - 16,
+                    b.y + b.h / 2 + 6
+                );
+
+                ctx.textAlign = "center";
+            }
+        }
+
+        ctx.textAlign = "left";
     }
-
-    //------------------------------------------------------
-    // dark overlay
-    //------------------------------------------------------
-
-    ctx.fillStyle =
-        "rgba(0,0,0,0.75)";
-
-    ctx.fillRect(
-        0,
-        0,
-        canvas.width,
-        canvas.height
-    );
-
-    //------------------------------------------------------
-    // DEBUG BOX
-    //------------------------------------------------------
-    // If you don't see this bright red box,
-    // something later is painting over the screen.
-
-    
-    
-    //------------------------------------------------------
-    // subtitle
-    //------------------------------------------------------
-
-    ctx.fillStyle =
-        "#e6d7b0";
-
-    ctx.font =
-        "20px serif";
-
-    
-
-    //------------------------------------------------------
-    // draw buttons
-    //------------------------------------------------------
-
-
-
-super.draw(ctx);
-
-} // end
 }
 
-const screenMenu =
-    new ScreenMenu();
+const screenMenu = new ScreenMenu();

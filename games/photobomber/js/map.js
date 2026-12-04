@@ -15,18 +15,6 @@ let materialMap = [];
 let colorMap = [];
 
 // grid resolution, in original-photo pixels per cell.
-// this needs to match creep scale, not just be "fine
-// enough to look nice" - getBrightnessAt can only ever
-// resolve down to one whole cell, so a foxhole can never
-// be smaller than this value. a soldier sprite is 2px
-// tall (~6' equivalent), so the grid is set to match:
-// one foxhole = one cell = roughly one soldier's footprint.
-//
-// heads up: this is a big jump in resolution (11 -> 2 is
-// ~30x more cells across a typical photo), so the one-time
-// scan when a new photo loads will take noticeably longer
-// than before. worth watching if that becomes annoying.
-
 const BRIGHTNESS_STEP = 2;
 
 // -----------------------------------------------------
@@ -55,14 +43,6 @@ mapImage.onerror = () =>
         mapImage.src
     );
 };
-
-// -----------------------------------------------------
-// MAP SOURCE
-// -----------------------------------------------------
-// no more default sample JPG - mapImage.src now gets set
-// either by camera.js (doSnap, on a successful capture)
-// or by picking a file below. mapImage.onload above
-// handles both the same way.
 
 // -----------------------------------------------------
 // MAP PICKER
@@ -169,10 +149,6 @@ function findDarkSpots()
 
     colorMap = [];
 
-    // a new photo means a new battlefield -
-    // old trench positions no longer mean
-    // anything on this image
-
     if (
         typeof resetTrenches ===
         "function"
@@ -213,15 +189,6 @@ function findDarkSpots()
         pixels[i + 2]
     ) / 3;
 
-// --------------------------------
-// MATERIAL CLASSIFICATION
-// --------------------------------
-// uses the RAW pixel color (before
-// the edge halo / bottom-white
-// overrides below touch brightness)
-// since those are gameplay-only
-// tweaks, not the actual photo.
-
 const material =
     classifyMaterial(
         pixels[i],
@@ -233,13 +200,6 @@ materialMap[
     materialMap.length - 1
 ].push(material);
 
-// --------------------------------
-// RAW COLOR (for effects like dust
-// that want to tint toward what was
-// actually hit, not just gameplay
-// brightness)
-// --------------------------------
-
 colorMap[
     colorMap.length - 1
 ].push(
@@ -248,10 +208,6 @@ colorMap[
     g: pixels[i + 1],
     b: pixels[i + 2]
 });
-
-// --------------------------------
-// EDGE HALO
-// --------------------------------
 
 const edgeDistance =
     Math.min(
@@ -267,12 +223,8 @@ const imageSize =
         tempCanvas.height
     );
 
-// 5% solid wall
-
 const wallSize =
     imageSize * 0.05;
-
-// 10% fade
 
 const fadeSize =
     imageSize * 0.10;
@@ -301,11 +253,6 @@ else if(
         ) * t;
 }
 
-// --------------------------------
-// DEBUG TEST
-// FORCE BOTTOM WHITE
-// --------------------------------
-
 if(
     y >
     tempCanvas.height - 50
@@ -323,15 +270,11 @@ brightness =
         )
     );
 
-// end
-
             brightnessMap[
                 brightnessMap.length - 1
             ].push(
                 brightness
             );
-
-            // KEEP OLD SYSTEM ALIVE
 
             if(brightness < 80)
             {
@@ -355,15 +298,8 @@ brightness =
 }
 
 // -----------------------------------------------------
-// COVER MAPPING (scale to fill, crop overflow)
+// COVER MAPPING
 // -----------------------------------------------------
-// used by both the visible photo draw (draw.js) and
-// getBrightnessAt below, so what's on screen and what
-// creeps "see" always agree on where things are. without
-// this, the photo was being stretched to exactly
-// canvas.width x canvas.height regardless of its actual
-// aspect ratio - same distortion you'd get force-fitting
-// a photo into the wrong-shaped frame.
 
 function getCoverMapping()
 {
@@ -382,9 +318,6 @@ function getCoverMapping()
 
     if(imgRatio > canvasRatio)
     {
-        // image is proportionally wider than the
-        // canvas - use full height, crop left/right
-
         srcH =
             mapImage.naturalHeight;
 
@@ -401,9 +334,6 @@ function getCoverMapping()
     }
     else
     {
-        // image is proportionally taller than the
-        // canvas - use full width, crop top/bottom
-
         srcW =
             mapImage.naturalWidth;
 
@@ -431,9 +361,7 @@ function getCoverMapping()
 }
 
 // -----------------------------------------------------
-// SCREEN TO GRID (shared by material/color/brightness
-// lookups so they all agree on the same cell for the
-// same screen position)
+// SCREEN TO GRID
 // -----------------------------------------------------
 
 function screenToGrid(
@@ -476,10 +404,6 @@ function screenToGrid(
 // -----------------------------------------------------
 // GRID TO SCREEN
 // -----------------------------------------------------
-// inverse of screenToGrid - gives the screen position of
-// a grid cell's centre. used by the trench system, which
-// stores positions in grid (image) space so they survive
-// a window resize.
 
 function gridToScreen(
     gridX,
@@ -513,11 +437,7 @@ function gridToScreen(
 // -----------------------------------------------------
 // simple color-rule classifier - no ML, just the same
 // kind of RGB heuristics as a skin-tone check, tuned for
-// what matters for burning: water doesn't burn, metal/
-// reflective surfaces resist, foliage catches fast but
-// burns out quickly, everything else ("generic" - wood,
-// fabric, paper, skin, whatever) burns based on how dark
-// it is.
+// what matters for burning.
 
 function classifyMaterial(
     r,
@@ -525,6 +445,11 @@ function classifyMaterial(
     b
 )
 {
+    // NEW: In Anti-Aircraft mode (GM03), the entire map is "sky" and cannot burn
+    if (typeof ACTIVE_GAME_MODE !== "undefined" && ACTIVE_GAME_MODE === "gm03") {
+        return "sky";
+    }
+
     const brightness =
         (r + g + b) / 3;
 
@@ -538,7 +463,6 @@ function classifyMaterial(
         max - min;
 
     // water - blue clearly dominant
-
     if(
         b > r &&
         b > g &&
@@ -551,7 +475,6 @@ function classifyMaterial(
     // metal / reflective - very
     // bright with little color
     // variation (grey, not tinted)
-
     if(
         brightness > 190 &&
         saturation < 25
@@ -562,7 +485,6 @@ function classifyMaterial(
 
     // foliage - green clearly
     // dominant
-
     if(
         g > r &&
         g > b &&
@@ -620,10 +542,6 @@ function getMaterialAt(
 // -----------------------------------------------------
 // GET RAW COLOR AT SCREEN POSITION
 // -----------------------------------------------------
-// the actual photo color at this point, unaffected by
-// the edge-halo/base-black-hole gameplay tweaks that
-// getBrightnessAt applies. falls back to a neutral grey
-// if there's no map loaded yet.
 
 function getColorAt(
     screenX,
@@ -673,9 +591,6 @@ function getColorAt(
 // -----------------------------------------------------
 // GET BURN FACTOR AT SCREEN POSITION
 // -----------------------------------------------------
-// 0 = won't ignite at all, higher = catches easier and
-// (for "generic") burns longer. this is what fire
-// ignition chance and fire lifetime should scale off of.
 
 function getBurnFactor(
     screenX,
@@ -687,6 +602,12 @@ function getBurnFactor(
             screenX,
             screenY
         );
+
+    // NEW: Sky never burns
+    if(material === "sky")
+    {
+        return 0;
+    }
 
     if(material === "water")
     {
@@ -702,11 +623,6 @@ function getBurnFactor(
     {
         return 0.6;
     }
-
-    // generic - darker burns hotter/
-    // longer, but nothing is fully
-    // fireproof and nothing is a
-    // guaranteed instant catch
 
     const brightness =
         getBrightnessAt(
@@ -766,15 +682,6 @@ function getBrightnessAt(
         [grid.gridY]
         [grid.gridX];
 
-// --------------------------------
-// TRENCH SHELTER
-// --------------------------------
-// this is the real gameplay effect of a trench - the
-// creep map goes ~90% black here, so CR2 (fear of light)
-// steers soldiers toward it exactly like a naturally
-// dark spot. O(1) grid lookup, because this function
-// runs thousands of times per frame.
-
 if (
     typeof getTrenchDarknessAtGrid ===
     "function"
@@ -786,10 +693,6 @@ if (
             grid.gridY
         );
 }
-
-// --------------------------------
-// BASE BLACK HOLE
-// --------------------------------
 
 if(playerBase)
 {
@@ -807,28 +710,16 @@ if(playerBase)
             dy
         );
 
-    // ------------------------
-    // TUNING DIALS
-    // ------------------------
-
     const coreRadius =
         25;
 
     const fadeRadius =
         150;
 
-    // ------------------------
-    // BLACK CORE
-    // ------------------------
-
     if(dist <= coreRadius)
     {
         brightness = 0;
     }
-
-    // ------------------------
-    // FADE ZONE
-    // ------------------------
 
     else if(
         dist < fadeRadius
@@ -860,8 +751,4 @@ brightness =
     );
 
 return brightness;
-
-// end
 }
-
-// end

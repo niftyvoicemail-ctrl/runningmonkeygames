@@ -617,6 +617,63 @@ this.bombColors =
 // end
 
 //------------------------------------------------------------------
+// open
+//------------------------------------------------------------------
+// restore this save's loadout. without this the screen only ever
+// showed the in-memory defaults: a saved loadout was written but
+// never read back, and switching save slots kept the last slot's
+// picks on screen
+
+open()
+{
+    const lo =
+        currentSave && currentSave.loadout;
+
+    const grid =
+        (src, fallback) =>
+        {
+            const rows = [];
+
+            for (let r = 0; r < 4; r++)
+            {
+                const row = [];
+
+                for (let s = 0; s < 4; s++)
+                {
+                    row.push(
+                        src && src[r] && src[r][s]
+                            ? src[r][s]
+                            : fallback
+                    );
+                }
+
+                rows.push(row);
+            }
+
+            return rows;
+        };
+
+    this.machineGunAmmo =
+        grid(lo && lo.machineGun, "AP");
+
+    this.bombAmmo =
+        grid(lo && lo.gravityBomb, "HE");
+
+    this.cannonAmmo =
+        [0, 1, 2, 3].map(
+            i =>
+                lo && lo.cannon && lo.cannon[i]
+                    ? lo.cannon[i]
+                    : "AP"
+        );
+
+    console.log(
+        "LOADOUT OPEN"
+    );
+}
+// end
+
+//------------------------------------------------------------------
 // ammo color
 //------------------------------------------------------------------
 
@@ -866,8 +923,10 @@ return;
 //end
         }
 
+        // ======================= REPLACE FROM HERE =======================
+        // Lightened the overlay to 50% so the image shows through better
         ctx.fillStyle =
-            "rgba(0,0,0,0.75)";
+            "rgba(0,0,0,0.50)";
 
         ctx.fillRect(
             0,
@@ -875,6 +934,7 @@ return;
             canvas.width,
             canvas.height
         );
+// ======================= REPLACE TO HERE =======================
 
         //--------------------------------------------------
         // title
@@ -997,11 +1057,13 @@ return;
         ctx.textAlign =
             "center";
 
+        // ======================= REPLACE FROM HERE =======================
         ctx.fillText(
             "MACHINE GUN",
-            machineGunX,
+            machineGunX + 95, 
             topY + 12
         );
+// ======================= REPLACE TO HERE =======================
 		
 
         //--------------------------------------------------
@@ -1031,11 +1093,13 @@ return;
         ctx.fillStyle =
             "#d8c090";
 
+        // ======================= REPLACE FROM HERE =======================
         ctx.fillText(
             "CANNON",
-            cannonX,
+            cannonX + 95, 
             topY + 12
         );
+// ======================= REPLACE TO HERE =======================
 
         //--------------------------------------------------
         // BOMB PLAQUE
@@ -1064,11 +1128,13 @@ return;
         ctx.fillStyle =
             "#d8c090";
 
+        // ======================= REPLACE FROM HERE =======================
         ctx.fillText(
             "GRAVITY BOMB",
-            bombX,
+            bombX + 95, 
             topY + 12
         );
+// ======================= REPLACE TO HERE =======================
 // end 
 
 const rowY =

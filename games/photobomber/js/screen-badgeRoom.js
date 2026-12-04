@@ -4,1306 +4,606 @@ SCREEN BADGE ROOM
 ==============================================================================
 */
 
-const badgeRanks =
-[
-    "RECRUIT",
-    "PRIVATE",
-    "CORPORAL",
-    "SERGEANT",
-    "LIEUTENANT",
-    "CAPTAIN",
-    "MAJOR",
-    "COLONEL",
-    "GENERAL",
-    "SUPREME COMMANDER"
+const badgeRanks = [
+    "RECRUIT", "PRIVATE", "CORPORAL", "SERGEANT", "LIEUTENANT",
+    "CAPTAIN", "MAJOR", "COLONEL", "GENERAL", "SUPREME COMMANDER"
 ];
-// end
 
-const badgeGoals =
-[
-    10,
-    100,
-    1000,
-    10000,
-    100000,
-    1000000,
-    10000000,
-    100000000,
-    1000000000,
-    10000000000
-];
-// end
+const badgeGoals = [10, 100, 1000, 10000, 100000, 1000000, 10000000, 100000000, 1000000000, 10000000000];
+const timeGoals  = [100, 1000, 10000, 100000, 1000000, 10000000, 100000000, 1000000000, 10000000000, 100000000000];
+const taskGoals  = [5, 50, 500, 5000, 50000, 500000, 5000000, 50000000, 500000000, 5000000000];
 
-const timeGoals =
-[
-    100,
-    1000,
-    10000,
-    100000,
-    1000000,
-    10000000,
-    100000000,
-    1000000000,
-    10000000000,
-    100000000000
+// Rank specific tasks (Mocked for now)
+const rankTasks = [
+    "Kill 5 troops with fire",
+    "Kill 50 troops with fire",
+    "Kill 500 troops with fire",
+    "Kill 5K troops with fire",
+    "Kill 50K troops with fire",
+    "Kill 500K troops with fire",
+    "Kill 5M troops with fire",
+    "Kill 50M troops with fire",
+    "Kill 500M troops with fire",
+    "Kill 5B troops with fire"
 ];
-// end
 
 class ScreenBadgeRoom
 {
     constructor()
     {
-        this.background =
-            new Image();
-
-        this.background.src =
-            "assets/107-menu_badgeRoom.png";
-
-        this.scrollRank = 0;
+        this.background = new Image();
+        this.background.src = "assets/107-menu_badgeRoom.png";
     }
-// end
 
-//------------------------------------------------------------------
-// open
-//------------------------------------------------------------------
+    //------------------------------------------------------------------
+    // open
+    //------------------------------------------------------------------
 
     open()
     {
-        console.log(
-            "BADGE ROOM OPEN"
-        );
+        console.log("BADGE ROOM OPEN");
 
-       if (
-    currentSave &&
-    currentSave.career
-)
-{
-    this.scrollRank =
-        currentSave.career.currentRank;
-}
-else
-{
-    this.scrollRank = 0;
-}
-// end 
+        if (currentSave && currentSave.statistics) {
+            if (currentSave.statistics.gm01Kills === undefined) currentSave.statistics.gm01Kills = 0;
+            if (currentSave.statistics.gm03Kills === undefined) currentSave.statistics.gm03Kills = 0;
+            if (currentSave.statistics.rankTaskCount === undefined) currentSave.statistics.rankTaskCount = 0;
+            if (currentSave.statistics.gamesPlayed === undefined) currentSave.statistics.gamesPlayed = 1;
+        }
     }
-// end
 
-//------------------------------------------------------------------
-// format number
-//------------------------------------------------------------------
+    //------------------------------------------------------------------
+    // format number
+    //------------------------------------------------------------------
 
-formatNumber(value)
-{
-    if (value >= 1000000000)
+    formatNumber(value)
     {
-        return (
-            value / 1000000000
-        ).toFixed(0) + "B";
+        if (value >= 1000000000) return (value / 1000000000).toFixed(1) + "B";
+        if (value >= 1000000) return (value / 1000000).toFixed(1) + "M";
+        if (value >= 1000) return (value / 1000).toFixed(1) + "K";
+        return Math.floor(value).toString();
     }
 
-    if (value >= 1000000)
+    //------------------------------------------------------------------
+    // draw dial (Counter-Clockwise with Units)
+    //------------------------------------------------------------------
+
+    drawDial(ctx, x, y, radius, value, maxValue, title, unit)
     {
-        return (
-            value / 1000000
-        ).toFixed(0) + "M";
+        const startAngle = Math.PI * 0.75;
+        const endAngle = Math.PI * 2.25;
+        const sweep = endAngle - startAngle; // 1.5 PI
+
+        // Background ring
+        ctx.strokeStyle = "#9da3a8";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(x, y, radius, startAngle, endAngle, true);
+        ctx.stroke();
+        ctx.lineWidth = 1;
+
+        // Ticks & Labels
+        ctx.fillStyle = "#d8c090";
+        ctx.font = "14px Georgia";
+        ctx.textAlign = "center";
+
+        for (let i = 0; i <= 10; i++) {
+            const t = i / 10;
+            const angle = startAngle - (t * sweep);
+            const innerR = radius - 10;
+            const outerR = radius + 5;
+
+            // Draw Tick
+            ctx.strokeStyle = "#9da3a8";
+            ctx.beginPath();
+            ctx.moveTo(x + Math.cos(angle) * innerR, y + Math.sin(angle) * innerR);
+            ctx.lineTo(x + Math.cos(angle) * outerR, y + Math.sin(angle) * outerR);
+            ctx.stroke();
+
+            // Add text at 0, 40%, 60%, 100%
+            if (i === 0 || i === 4 || i === 6 || i === 10) {
+                const textR = radius + 22;
+                const tx = x + Math.cos(angle) * textR;
+                const ty = y + Math.sin(angle) * textR;
+                
+                let labelVal = maxValue * t;
+                let label = "";
+                
+                if (maxValue <= 5) label = labelVal.toFixed(1);
+                else label = this.formatNumber(labelVal);
+                
+                if (i === 0) label = "0"; 
+                if (i === 10) label = this.formatNumber(maxValue);
+                
+                ctx.fillText(label, tx, ty + 5);
+            }
+        }
+
+        // Needle
+        let clampedValue = Math.min(value, maxValue);
+        const needleAngle = startAngle - ((clampedValue / maxValue) * sweep);
+
+        ctx.strokeStyle = "#d85050";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x + Math.cos(needleAngle) * radius, y + Math.sin(needleAngle) * radius);
+        ctx.stroke();
+        ctx.lineWidth = 1;
+
+        // Center Post
+        ctx.fillStyle = "#9da3a8";
+        ctx.beginPath();
+        ctx.arc(x, y, 8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Title & Value
+        ctx.fillStyle = "#d8c090";
+        ctx.font = "18px Georgia";
+        ctx.fillText(title, x, y + radius + 50);
+
+        ctx.font = "20px Georgia";
+        ctx.fillStyle = "#d8b46a";
+        ctx.fillText(this.formatNumber(value) + " " + unit, x, y + radius + 75);
     }
 
-    if (value >= 1000)
+    //------------------------------------------------------------------
+    // draw tube (Flush Base, Bigger Bulb, Bigger Plaque)
+    //------------------------------------------------------------------
+
+    drawTube(ctx, x, y, w, h, value, maxValue, label, unit)
     {
-        return (
-            value / 1000
-        ).toFixed(0) + "K";
+        const progress = Math.min(1, value / maxValue);
+        const isFull = progress >= 1;
+
+        // 1. Liquid Fill (Background)
+        if (progress > 0) {
+            const fillHeight = h * progress;
+            ctx.fillStyle = "#9da3a8";
+            ctx.fillRect(x + 2, y + h, w - 4, -fillHeight);
+            ctx.fillStyle = "rgba(255,255,255,0.4)";
+            ctx.fillRect(x + 6, y + h, 8, -fillHeight);
+        }
+
+        // 2. The Bulb Fill
+        if (isFull) {
+            ctx.beginPath();
+            ctx.arc(x + w / 2, y - 15, 26, 0, Math.PI * 2);
+            ctx.fillStyle = "#9da3a8";
+            ctx.fill();
+            
+            ctx.beginPath();
+            ctx.arc(x + w / 2 - 6, y - 21, 6, 0, Math.PI * 2);
+            ctx.fillStyle = "rgba(255,255,255,0.7)";
+            ctx.fill();
+        }
+
+        // 3. Tube Outline & Bulb Outline
+        ctx.strokeStyle = "#d0d0d0";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(x, y, w, h);
+        
+        ctx.beginPath();
+        ctx.arc(x + w / 2, y - 15, 26, 0, Math.PI * 2);
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        // 4. Tick Marks
+        ctx.strokeStyle = "#b89040";
+        ctx.lineWidth = 4; 
+        for (let mark = 1; mark <= 4; mark++) {
+            const markY = y + h - (mark * (h / 4));
+            ctx.beginPath();
+            ctx.moveTo(x - 12, markY);
+            ctx.lineTo(x + w + 12, markY);
+            ctx.stroke();
+        }
+
+        // 5. Brass Plaque
+        const plaqueW = 140;
+        const plaqueH = 50;
+        const plaqueX = x + (w / 2) - (plaqueW / 2);
+        const plaqueY = y + h + 10;
+
+        ctx.fillStyle = "#d8b46a";
+        ctx.fillRect(plaqueX, plaqueY, plaqueW, plaqueH);
+        ctx.strokeStyle = "#8b6a2b";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(plaqueX, plaqueY, plaqueW, plaqueH);
+
+        ctx.fillStyle = "#111111";
+        ctx.font = "bold 12px Georgia";
+        ctx.textAlign = "center";
+        ctx.fillText(label, x + w / 2, plaqueY + 18);
+
+        ctx.font = "bold 16px Georgia";
+        let goalText = this.formatNumber(maxValue);
+        if (unit) goalText += " " + unit;
+        ctx.fillText(goalText, x + w / 2, plaqueY + 38);
     }
 
-    return value.toString();
-}
-// end
+    //------------------------------------------------------------------
+    // draw rank badge (Fancier per rank)
+    //------------------------------------------------------------------
 
+    drawRankBadge(ctx, x, y, size, rank)
+    {
+        ctx.save();
+        ctx.translate(x, y);
+        
+        // Metallic brass color
+        ctx.fillStyle = "#d8b46a";
+        ctx.strokeStyle = "#8b6a2b";
+        ctx.lineWidth = 2;
 
-//------------------------------------------------------------------
-// update
-//------------------------------------------------------------------
+        if (rank < 3) {
+            // Chevrons (Recruit, Private, Corporal)
+            const chevronCount = rank + 1;
+            for (let i = 0; i < chevronCount; i++) {
+                const cy = (i * 20) - (chevronCount * 10);
+                ctx.beginPath();
+                ctx.moveTo(-size, cy + 10);
+                ctx.lineTo(0, cy - 10);
+                ctx.lineTo(size, cy + 10);
+                ctx.lineTo(size, cy);
+                ctx.lineTo(0, cy - 20);
+                ctx.lineTo(-size, cy);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+            }
+        } else if (rank < 6) {
+            // Bars (Sergeant, Lieutenant, Captain)
+            const barCount = rank - 2;
+            for (let i = 0; i < barCount; i++) {
+                const bx = (i * 15) - ((barCount - 1) * 7.5);
+                ctx.fillRect(bx - 5, -size, 10, size * 2);
+                ctx.strokeRect(bx - 5, -size, 10, size * 2);
+            }
+        } else {
+            // Stars (Major and up)
+            const starCount = rank - 5;
+            for (let i = 0; i < starCount; i++) {
+                let sx = 0, sy = 0;
+                if (starCount === 1) { sx = 0; sy = 0; }
+                else if (starCount === 2) { sx = (i === 0 ? -15 : 15); sy = 0; }
+                else if (starCount === 3) { sx = (i === 0 ? 0 : (i === 1 ? -20 : 20)); sy = (i === 0 ? -15 : 10); }
+                else { sx = (i === 0 ? 0 : (i === 1 ? -20 : (i === 2 ? 20 : 0))); sy = (i === 0 ? -15 : (i === 3 ? 15 : 10)); }
+
+                this.drawStar(ctx, sx, sy, 5, size * 0.7, size * 0.3);
+            }
+        }
+
+        ctx.restore();
+    }
+
+    drawStar(ctx, cx, cy, spikes, outerRadius, innerRadius)
+    {
+        let rot = Math.PI / 2 * 3;
+        let x = cx;
+        let y = cy;
+        let step = Math.PI / spikes;
+
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - outerRadius);
+        for (let i = 0; i < spikes; i++) {
+            x = cx + Math.cos(rot) * outerRadius;
+            y = cy + Math.sin(rot) * outerRadius;
+            ctx.lineTo(x, y);
+            rot += step;
+
+            x = cx + Math.cos(rot) * innerRadius;
+            y = cy + Math.sin(rot) * innerRadius;
+            ctx.lineTo(x, y);
+            rot += step;
+        }
+        ctx.lineTo(cx, cy - outerRadius);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+    }
+
+    //------------------------------------------------------------------
+    // update
+    //------------------------------------------------------------------
 
     update(delta)
     {
-        const click =
-            input.takeClick();
+        const click = input.takeClick();
+        if (!click) return;
 
-        if (!click)
+        const stats = currentSave.statistics;
+        const rank = currentSave.career.currentRank;
+
+        //--------------------------------------------------
+        // HEADQUARTERS
+        //--------------------------------------------------
+        const hqX = canvas.width - 260;
+        const hqY = 20;
+
+        if (click.x >= hqX && click.x <= hqX + 220 && click.y >= hqY && click.y <= hqY + 50)
         {
+            saveManager.saveCurrent();
+            screenManager.changeScreenByName("hub");
             return;
         }
 
         //--------------------------------------------------
-        // headquarters
+        // DEBUG BUTTONS
         //--------------------------------------------------
+        const dbgX = 40;
+        const dbgW = 160;
+        const dbgH = 40;
+        let dbgY = 120;
 
-        const hqX =
-            canvas.width - 260;
-
-        const hqY =
-            20;
-
-        const hqW =
-            220;
-
-        const hqH =
-            50;
-
-        if (
-            click.x >= hqX &&
-            click.x <= hqX + hqW &&
-            click.y >= hqY &&
-            click.y <= hqY + hqH
-        )
-        {
-            saveManager.saveCurrent();
-
-            screenManager.changeScreenByName(
-                "hub"
-            );
-
-            return;
+        if (click.x >= dbgX && click.x <= dbgX + dbgW && click.y >= dbgY && click.y <= dbgY + dbgH) { stats.totalBodyCount += 1000; saveManager.saveCurrent(); return; } dbgY += 50;
+        if (click.x >= dbgX && click.x <= dbgX + dbgW && click.y >= dbgY && click.y <= dbgY + dbgH) { stats.totalPlayTime += 1000; saveManager.saveCurrent(); return; } dbgY += 50;
+        if (click.x >= dbgX && click.x <= dbgX + dbgW && click.y >= dbgY && click.y <= dbgY + dbgH) { stats.gm01Kills += 100; saveManager.saveCurrent(); return; } dbgY += 50;
+        if (click.x >= dbgX && click.x <= dbgX + dbgW && click.y >= dbgY && click.y <= dbgY + dbgH) { stats.gm03Kills += 100; saveManager.saveCurrent(); return; } dbgY += 50;
+        if (click.x >= dbgX && click.x <= dbgX + dbgW && click.y >= dbgY && click.y <= dbgY + dbgH) { stats.rankTaskCount += 10; saveManager.saveCurrent(); return; } dbgY += 50;
+        if (click.x >= dbgX && click.x <= dbgX + dbgW && click.y >= dbgY && click.y <= dbgY + dbgH) { 
+            stats.totalBodyCount = 0; stats.totalPlayTime = 0; stats.gm01Kills = 0; stats.gm03Kills = 0; stats.rankTaskCount = 0;
+            currentSave.career.currentRank = 0; currentSave.career.upgradePoints = 0; saveManager.saveCurrent(); return; 
         }
 
-//--------------------------------------------------
-// RESET BUTTON
-//--------------------------------------------------
-
-if (
-    click.x >= 40 &&
-    click.x <= 200 &&
-    click.y >= 190 &&
-    click.y <= 240
-)
-{
-    currentSave.statistics.totalBodyCount =
-        0;
-
-    currentSave.statistics.totalPlayTime =
-        0;
-
-    currentSave.career.currentRank =
-        0;
-
-    currentSave.career.upgradePoints =
-        0;
-
-    saveManager.saveCurrent();
-}
-// end
-
         //--------------------------------------------------
-        // DEBUG BUTTON
+        // PROMOTION BUTTON
         //--------------------------------------------------
+        const promoteX = canvas.width - 520;
+        const promoteY = 20;
+        
+        const goal = badgeGoals[rank];
+        const timeGoal = timeGoals[rank];
+        const taskGoal = taskGoals[rank];
 
-        if (
-            click.x >= 40 &&
-            click.x <= 200 &&
-            click.y >= 120 &&
-            click.y <= 170
-        )
-        {
-            currentSave.statistics.totalBodyCount
-                += 1000;
+        const isReady = 
+            stats.totalBodyCount >= goal &&
+            stats.totalPlayTime >= timeGoal &&
+            stats.gm01Kills >= goal &&
+            stats.gm03Kills >= goal &&
+            stats.rankTaskCount >= taskGoal;
 
-            saveManager.saveCurrent();
+        if (isReady) {
+            if (click.x >= promoteX && click.x <= promoteX + 220 && click.y >= promoteY && click.y <= promoteY + 50) {
+                if (currentSave.career.currentRank < badgeRanks.length - 1) {
+                    currentSave.career.currentRank++;
+                    currentSave.career.upgradePoints += 3;
+                    saveManager.saveCurrent();
+                }
+            }
         }
-		
-		//--------------------------------------------------
-// TIME BUTTON
-//--------------------------------------------------
-
-if (
-    click.x >= 40 &&
-    click.x <= 200 &&
-    click.y >= 260 &&
-    click.y <= 310
-)
-{
-    currentSave.statistics.totalPlayTime
-        += 1000;
-
-    saveManager.saveCurrent();
-}
-// end
-
-     //--------------------------------------------------
-// PROMOTION
-//--------------------------------------------------
-
-const rank =
-    currentSave.career.currentRank;
-
-const goal =
-    badgeGoals[rank];
-
-if (
-    currentSave.statistics.totalBodyCount
-    >= goal
-)
-{
-    const promoteX =
-        canvas.width - 520;
-
-    const promoteY =
-        20;
-
-    const promoteW =
-        220;
-
-    const promoteH =
-        50;
-
-   if (
-    click.x >= promoteX &&
-    click.x <= promoteX + promoteW &&
-    click.y >= promoteY &&
-    click.y <= promoteY + promoteH
-)
-{
-    if (
-        currentSave.career.currentRank <
-        badgeRanks.length - 1
-    )
-    {
-        currentSave.career.currentRank++;
-
-        currentSave.career.upgradePoints += 3;
-
-        saveManager.saveCurrent();
     }
-}
-// end 
-}
-// end   
 
-
-    }
-// end update
-
-//------------------------------------------------------------------
-// draw
-//------------------------------------------------------------------
+    //------------------------------------------------------------------
+    // draw
+    //------------------------------------------------------------------
 
     draw(ctx)
     {
-        //--------------------------------------------------
-        // background
-        //--------------------------------------------------
-
-        if (
-            this.background &&
-            this.background.complete
-        )
-        {
-            ctx.drawImage(
-                this.background,
-                0,
-                0,
-                canvas.width,
-                canvas.height
-            );
+        // Background
+        if (this.background && this.background.complete) {
+            ctx.drawImage(this.background, 0, 0, canvas.width, canvas.height);
         }
+        
+        // Overlay
+        ctx.fillStyle = "rgba(0,0,0,0.45)";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-        ctx.fillStyle =
-            "rgba(0,0,0,0.75)";
-
-        ctx.fillRect(
-            0,
-            0,
-            canvas.width,
-            canvas.height
-        );
+        const rank = currentSave.career.currentRank;
+        const stats = currentSave.statistics;
 
         //--------------------------------------------------
-        // headquarters button
+        // HEADQUARTERS & PROMOTE BUTTONS
         //--------------------------------------------------
-
-        const hqX =
-            canvas.width - 260;
-
-        const hqY =
-            20;
-
-        const hqW =
-            220;
-
-        const hqH =
-            50;
-
-        ctx.fillStyle =
-            "#2a1d10";
-
-        ctx.fillRect(
-            hqX,
-            hqY,
-            hqW,
-            hqH
-        );
-
-        ctx.strokeStyle =
-            "#d8b46a";
-
-        ctx.strokeRect(
-            hqX,
-            hqY,
-            hqW,
-            hqH
-        );
-
-        ctx.fillStyle =
-            "#d8c090";
-
-        ctx.font =
-            "22px Georgia";
-
-        ctx.textAlign =
-            "center";
-
-        ctx.fillText(
-            "HEADQUARTERS",
-            hqX + hqW / 2,
-            hqY + 33
-        );
-
-//--------------------------------------------------
-// KILLS PER SECOND DIAL
-//--------------------------------------------------
-
-const dialX =
-    canvas.width - 170;
-
-const dialY =
-    220;
-
-const killsPerSecond =
-    currentSave.statistics.totalPlayTime > 0
-    ?
-    currentSave.statistics.totalBodyCount /
-    currentSave.statistics.totalPlayTime
-    :
-    0;
-// end
-
-//--------------------------------------------------
-// DIAL RING
-//--------------------------------------------------
-
-ctx.strokeStyle =
-    "#9da3a8";
-
-ctx.lineWidth =
-    4;
-
-ctx.beginPath();
-
-ctx.arc(
-    dialX,
-    dialY,
-    70,
-    0,
-    Math.PI * 2
-);
-
-ctx.stroke();
-
-ctx.lineWidth = 1;
-// end
-
-//--------------------------------------------------
-// DIAL LABELS
-//--------------------------------------------------
-
-ctx.fillStyle =
-    "#d8c090";
-
-ctx.font =
-    "18px Georgia";
-
-ctx.textAlign =
-    "center";
-
-const dialLabels =
-[
-    { text:"0",    a:0.0 },
-    { text:"10",    a:1 },
-    { text:"100",   a:2 },
-    { text:"1K",  a:3 },
-    { text:"10K",   a:4 },
-    { text:"100K", a:5 }
-];
-
-for (
-    const label
-    of
-    dialLabels
-)
-{
-    const radius =
-        95;
-
-    ctx.fillText(
-        label.text,
-
-        dialX +
-        Math.cos(
-            label.a
-        ) * radius,
-
-        dialY +
-        Math.sin(
-            label.a
-        ) * radius
-    );
-}
-// end
-
-//--------------------------------------------------
-// DIAL TICK MARKS
-//--------------------------------------------------
-
-for (
-    const label
-    of
-    dialLabels
-)
-{
-    const innerRadius =
-        52;
-
-    const outerRadius =
-        66;
-
-    ctx.beginPath();
-
-    ctx.moveTo(
-        dialX +
-        Math.cos(
-            label.a
-        ) *
-        innerRadius,
-
-        dialY +
-        Math.sin(
-            label.a
-        ) *
-        innerRadius
-    );
-
-    ctx.lineTo(
-        dialX +
-        Math.cos(
-            label.a
-        ) *
-        outerRadius,
-
-        dialY +
-        Math.sin(
-            label.a
-        ) *
-        outerRadius
-    );
-
-    ctx.strokeStyle =
-        "#9da3a8";
-
-    ctx.stroke();
-}
-// end
-
-//--------------------------------------------------
-// NEEDLE
-//--------------------------------------------------
-
-const angle =
-    2.42;
-
-ctx.strokeStyle =
-    "#9da3a8";
-
-ctx.lineWidth =
-    3;
-
-ctx.beginPath();
-
-ctx.moveTo(
-    dialX,
-    dialY
-);
-
-ctx.lineTo(
-    dialX +
-    Math.cos(
-        angle
-    ) * 50,
-
-    dialY +
-    Math.sin(
-        angle
-    ) * 50
-);
-
-ctx.stroke();
-
-ctx.lineWidth = 1;
-// end
-
-//--------------------------------------------------
-// CENTER POST
-//--------------------------------------------------
-
-ctx.beginPath();
-
-ctx.arc(
-    dialX,
-    dialY,
-    8,
-    0,
-    Math.PI * 2
-);
-
-ctx.fillStyle =
-    "#9da3a8";
-
-ctx.fill();
-
-ctx.stroke();
-// end
-
-//--------------------------------------------------
-// DIAL TITLE
-//--------------------------------------------------
-
-ctx.fillStyle =
-    "#d8c090";
-
-ctx.font =
-    "20px Georgia";
-
-ctx.textAlign =
-    "center";
-
-ctx.fillText(
-    "KILLS / SEC",
-    dialX,
-    dialY + 110
-);
-// end
-
-
-
-		
-		
+        const hqX = canvas.width - 260;
+        ctx.fillStyle = "#2a1d10";
+        ctx.fillRect(hqX, 20, 220, 50);
+        ctx.strokeStyle = "#d8b46a";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(hqX, 20, 220, 50);
+        ctx.fillStyle = "#d8c090";
+        ctx.font = "22px Georgia";
+        ctx.textAlign = "center";
+        ctx.fillText("HEADQUARTERS", hqX + 110, 53);
+
+        const promoteX = canvas.width - 520;
+        const promoteY = 20;
+        const goal = badgeGoals[rank];
+        const timeGoal = timeGoals[rank];
+        const taskGoal = taskGoals[rank];
+
+        const isReady = 
+            stats.totalBodyCount >= goal &&
+            stats.totalPlayTime >= timeGoal &&
+            stats.gm01Kills >= goal &&
+            stats.gm03Kills >= goal &&
+            stats.rankTaskCount >= taskGoal;
+
+        ctx.fillStyle = isReady ? "#204020" : "#2a1d10";
+        ctx.fillRect(promoteX, promoteY, 220, 50);
+        ctx.strokeStyle = isReady ? "#6fcf6f" : "#555555";
+        ctx.strokeRect(promoteX, promoteY, 220, 50);
+        ctx.fillStyle = isReady ? "#d8c090" : "#666666";
+        ctx.font = "22px Georgia";
+        ctx.fillText("PROMOTE", promoteX + 110, promoteY + 33);
 
         //--------------------------------------------------
-        // rank title
+        // WOOD CRATE BASE
         //--------------------------------------------------
-
-        const rankIndex =
-    Math.min(
-        currentSave.career.currentRank,
-        badgeRanks.length - 1
-    );
-// end
-
-        ctx.fillStyle =
-            "#d8b46a";
-
-        ctx.font =
-            "64px Georgia";
-
-        ctx.fillText(
-            badgeRanks[rankIndex],
-            canvas.width / 2,
-            100
-        );
-
-        //--------------------------------------------------
-        // body count tube
-        //--------------------------------------------------
-		
-		
-        const goal =
-            badgeGoals[rankIndex];
-
-        const bodyCount =
-            currentSave.statistics.totalBodyCount;
-
-        const progress =
-            Math.min(
-                1,
-                bodyCount / goal
-            );
-
-        const tubeX = 400;
-        const tubeY = 160;
-
-        const tubeW = 30;
-        const tubeH =
-    canvas.height + 200;
-
-        ctx.strokeStyle =
-            "#d8c090";
-
-        ctx.strokeRect(
-            tubeX,
-            tubeY,
-            tubeW,
-            tubeH
-        );
-
-        ctx.fillStyle =
-            "#9da3a8";
-
-        ctx.fillRect(
-            tubeX + 4,
-            tubeY + tubeH,
-            tubeW - 8,
-            -(tubeH * progress)
-        );
-
-//bubble
-
-ctx.beginPath();
-
-ctx.arc(
-    tubeX + tubeW / 2,
-    tubeY - 20,
-    24,
-    0,
-    Math.PI * 2
-);
-
-ctx.stroke();
-//end
-
-//--------------------------------------------------
-// PLAY TIME TUBE
-//--------------------------------------------------
-
-const playTime =
-    currentSave.statistics.totalPlayTime;
-
-const timeGoal =
-    timeGoals[rankIndex];
-
-const timeProgress =
-    Math.min(
-        1,
-        playTime / timeGoal
-    );
-
-const timeTubeX =
-    tubeX + 280;
-
-ctx.strokeRect(
-    timeTubeX,
-    tubeY,
-    tubeW,
-    tubeH
-);
-
-ctx.fillRect(
-    timeTubeX + 4,
-    tubeY + tubeH,
-    tubeW - 8,
-    -(tubeH * timeProgress)
-);
-
-ctx.beginPath();
-
-ctx.arc(
-    timeTubeX + tubeW / 2,
-    tubeY - 20,
-    24,
-    0,
-    Math.PI * 2
-);
-
-ctx.stroke();
-// end
-
-//--------------------------------------------------
-// AIR ASSULT KILLS creep 01-06 TUBE
-//--------------------------------------------------
-
-const creep1TubeX =
-    tubeX + 560;
-
-const creep1Count =
-    currentSave.statistics.totalBodyCount;
-
-const creep1Goal =
-    badgeGoals[rankIndex];
-
-const creep1Progress =
-    Math.min(
-        1,
-        creep1Count /
-        creep1Goal
-    );
-
-ctx.strokeRect(
-    creep1TubeX,
-    tubeY,
-    tubeW,
-    tubeH
-);
-
-ctx.fillRect(
-    creep1TubeX + 4,
-    tubeY + tubeH,
-    tubeW - 8,
-    -(tubeH * creep1Progress)
-);
-
-ctx.beginPath();
-
-ctx.arc(
-    creep1TubeX + tubeW / 2,
-    tubeY - 20,
-    24,
-    0,
-    Math.PI * 2
-);
-
-ctx.stroke();
-// end
-
-//--------------------------------------------------
-// GROUND DEFENCE creep 07-10 TUBE
-//--------------------------------------------------
-
-const creep2TubeX =
-    tubeX + 840;
-
-const creep2Count =
-    currentSave.statistics.totalBodyCount;
-
-const creep2Goal =
-    badgeGoals[rankIndex];
-
-const creep2Progress =
-    Math.min(
-        1,
-        creep2Count /
-        creep2Goal
-    );
-
-ctx.strokeRect(
-    creep2TubeX,
-    tubeY,
-    tubeW,
-    tubeH
-);
-
-ctx.fillRect(
-    creep2TubeX + 4,
-    tubeY + tubeH,
-    tubeW - 8,
-    -(tubeH * creep2Progress)
-);
-
-ctx.beginPath();
-
-ctx.arc(
-    creep2TubeX + tubeW / 2,
-    tubeY - 20,
-    24,
-    0,
-    Math.PI * 2
-);
-
-ctx.stroke();
-// end
-
-//--------------------------------------------------
-// SPECIAL TASK TUBE
-//--------------------------------------------------
-
-const taskTubeX =
-    tubeX + 1120;
-
-const taskCount =
-    currentSave.statistics.totalBodyCount;
-
-const taskGoal =
-    badgeGoals[rankIndex];
-
-const taskProgress =
-    Math.min(
-        1,
-        taskCount /
-        taskGoal
-    );
-
-ctx.strokeRect(
-    taskTubeX,
-    tubeY,
-    tubeW,
-    tubeH
-);
-
-ctx.fillRect(
-    taskTubeX + 4,
-    tubeY + tubeH,
-    tubeW - 8,
-    -(tubeH * taskProgress)
-);
-
-ctx.beginPath();
-
-ctx.arc(
-    taskTubeX + tubeW / 2,
-    tubeY - 20,
-    24,
-    0,
-    Math.PI * 2
-);
-
-ctx.stroke();
-// end
-
-//--------------------------------------------------
-// TICK MARK DATA
-//--------------------------------------------------
-
-const visibleTop =
-    tubeY;
-
-const visibleBottom =
-    canvas.height - 40;
-
-const visibleHeight =
-    visibleBottom - visibleTop;
-
-const percent =
-[
-    "100%",
-    "75%",
-    "50%",
-    "25%",
-    "0%"
-];
-// end
-
-
-//--------------------------------------------------
-// BODY COUNT TICKS
-//--------------------------------------------------
-
-for (
-    let i = 0;
-    i < 5;
-    i++
-)
-{
-    const markY =
-        visibleTop +
-        (
-            i *
-            (
-                visibleHeight / 4
-            )
-        );
-
-    ctx.beginPath();
-
-    ctx.moveTo(
-        tubeX - 12,
-        markY
-    );
-
-    ctx.lineTo(
-        tubeX + tubeW + 12,
-        markY
-    );
-
-    ctx.stroke();
-
-    ctx.fillStyle =
-        "#d8c090";
-
-    ctx.font =
-        "18px Georgia";
-
-    ctx.textAlign =
-        "left";
-
-    ctx.fillText(
-        percent[i],
-        tubeX + 45,
-        markY + 6
-    );
-}
-// end
-
-//--------------------------------------------------
-// PLAY TIME TICKS
-//--------------------------------------------------
-
-for (
-    let i = 0;
-    i < 5;
-    i++
-)
-{
-    const markY =
-        visibleTop +
-        (
-            i *
-            (
-                visibleHeight / 4
-            )
-        );
-
-    ctx.beginPath();
-
-    ctx.moveTo(
-        timeTubeX - 12,
-        markY
-    );
-
-    ctx.lineTo(
-        timeTubeX + tubeW + 12,
-        markY
-    );
-
-    ctx.stroke();
-}
-// end
-
+        const tubeStartX = 260;
+        const tubeSpacing = 240;
+        const tubeY = 110; 
+        const tubeW = 40;
+        const tubeH = 400;
+
+        const baseY = tubeY + tubeH; 
+        const baseH = 100; 
+        const baseW = (tubeSpacing * 4) + tubeW + 180; 
+        const baseX = tubeStartX - 80; 
+
+        ctx.fillStyle = "#7a5230"; 
+        ctx.fillRect(baseX, baseY, baseW, baseH);
+        
+        ctx.strokeStyle = "#5c3a21"; 
+        ctx.lineWidth = 2;
+        for (let i = 0; i < 6; i++) {
+            ctx.beginPath();
+            const yOffset = i * 15 + 15;
+            ctx.moveTo(baseX, baseY + yOffset);
+            ctx.bezierCurveTo(baseX + 200, baseY + yOffset - 5, baseX + 400, baseY + yOffset + 5, baseX + baseW, baseY + yOffset);
+            ctx.stroke();
+        }
+        
+        ctx.strokeStyle = "#221105";
+        ctx.lineWidth = 4;
+        ctx.strokeRect(baseX, baseY, baseW, baseH);
 
         //--------------------------------------------------
-        // labels
+        // 5 TUBES
         //--------------------------------------------------
-		
-		//--------------------------------------------------
-        // body count
-        //--------------------------------------------------
-
- ctx.save();
-
-ctx.fillStyle =
-    "#d8c090";
-
-ctx.font =
-    "24px Georgia";
-
-ctx.textAlign =
-    "center";
-
-ctx.translate(
-    tubeX - 65,
-    (canvas.height / 2) + 170
-);
-
-ctx.rotate(
-    -Math.PI / 2
-);
-
-ctx.fillText(
-    "BODY COUNT",
-    0,
-    0
-);
-
-ctx.restore();
-// end    
-
-  ctx.save();
-
-ctx.fillStyle =
-    "#d8c090";
-
-ctx.font =
-    "20px Georgia";
-
-ctx.textAlign =
-    "center";
-
-ctx.translate(
-    tubeX - 95,
-    (canvas.height / 2) - 40
-);
-
-ctx.rotate(
-    -Math.PI / 2
-);
-
-ctx.fillText(
-    this.formatNumber(
-        bodyCount
-    )
-    +
-    " / "
-    +
-    this.formatNumber(
-        goal
-    ),
-    0,
-    0
-);
-
-ctx.restore();
-// end
-
-ctx.save();
-
-ctx.fillStyle =
-    "#d8c090";
-
-ctx.font =
-    "20px Georgia";
-
-ctx.textAlign =
-    "center";
-
-ctx.translate(
-    timeTubeX - 95,
-    (canvas.height / 2) - 40
-);
-
-ctx.rotate(
-    -Math.PI / 2
-);
-
-ctx.fillText(
-    this.formatNumber(
-        playTime
-    )
-    +
-    " / "
-    +
-    this.formatNumber(
-        timeGoal
-    )
-    +
-    " SEC",
-    0,
-    0
-);
-
-
-ctx.restore();
-// end
-
-ctx.save();
-
-ctx.fillStyle =
-    "#d8c090";
-
-ctx.font =
-    "24px Georgia";
-
-ctx.textAlign =
-    "center";
-
-ctx.translate(
-    timeTubeX - 65,
-    (canvas.height / 2) + 170
-);
-
-ctx.rotate(
-    -Math.PI / 2
-);
-
-ctx.fillText(
-    "PLAY TIME",
-    0,
-    0
-);
-
-ctx.restore();
-// end
-
-
-
+        this.drawTube(ctx, tubeStartX, tubeY, tubeW, tubeH, stats.totalBodyCount, goal, "TOTAL KILLS", "");
+        this.drawTube(ctx, tubeStartX + tubeSpacing, tubeY, tubeW, tubeH, stats.totalPlayTime, timeGoal, "PLAY TIME", "sec");
+        this.drawTube(ctx, tubeStartX + tubeSpacing * 2, tubeY, tubeW, tubeH, stats.gm01Kills, goal, "AIR ASSAULT", "");
+        this.drawTube(ctx, tubeStartX + tubeSpacing * 3, tubeY, tubeW, tubeH, stats.gm03Kills, goal, "GROUND DEF", "");
+        this.drawTube(ctx, tubeStartX + tubeSpacing * 4, tubeY, tubeW, tubeH, stats.rankTaskCount, taskGoal, "SPECIAL TASK", "");
 
         //--------------------------------------------------
-        // debug button
+        // 3 DIALS (Right Side)
         //--------------------------------------------------
+        const dialX = canvas.width - 280; 
+        
+        const kps = stats.totalPlayTime > 0 ? (stats.totalBodyCount / stats.totalPlayTime) : 0;
+        this.drawDial(ctx, dialX, 220, 70, kps, 1000, "KILLS / SEC", "KPS");
 
-        ctx.fillStyle =
-            "#2a1d10";
+        const kpg = stats.gamesPlayed > 0 ? (stats.totalBodyCount / stats.gamesPlayed) : 0;
+        this.drawDial(ctx, dialX, 480, 70, kpg, 100000, "KILLS / GAME", "K");
 
-        ctx.fillStyle =
-    "#2a1d10";
+        const tpg = stats.gamesPlayed > 0 ? (stats.totalPlayTime / stats.gamesPlayed) : 0;
+        this.drawDial(ctx, dialX, 740, 70, tpg, 10000, "TIME / GAME", "SEC");
 
-ctx.fillRect(
-    40,
-    190,
-    160,
-    50
-);
+        //--------------------------------------------------
+        // HINTS & TIPS CARDSTOCK (Wider)
+        //--------------------------------------------------
+        const cardW = 960;
+        const cardH = 250; 
+        const cardX = (canvas.width - cardW) / 2;
+        const cardY = canvas.height - 310; 
 
-ctx.strokeStyle =
-    "#d8b46a";
+        ctx.fillStyle = "rgba(0,0,0,0.6)";
+        ctx.fillRect(cardX + 5, cardY + 5, cardW, cardH);
 
+        ctx.fillStyle = "#e8d8b0"; 
+        ctx.fillRect(cardX, cardY, cardW, cardH);
+        ctx.strokeStyle = "#b89040";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(cardX, cardY, cardW, cardH);
 
-ctx.fillStyle =
-    "#d8c090";
+        ctx.fillStyle = "#111";
+        ctx.font = "bold 14px Georgia";
+        ctx.textAlign = "left";
+        ctx.fillText("CIVIL DEFENCE:", cardX + 20, cardY + 25);
+        ctx.fillText("OPERATION BURNT STAKE", cardX + 20, cardY + 45);
+        
+        ctx.textAlign = "right";
+        ctx.fillText("DAY 125", cardX + cardW - 20, cardY + 25);
 
-ctx.fillText(
-    "RESET",
-    120,
-    222
-);
-// end
-		
-		ctx.strokeStyle =
-    "#d8b46a";
+        ctx.strokeStyle = "#111";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(cardX + 20, cardY + 55);
+        ctx.lineTo(cardX + cardW - 20, cardY + 55);
+        ctx.stroke();
 
-ctx.fillStyle =
-    "#2a1d10";
+        // Title
+        ctx.textAlign = "center";
+        ctx.font = "bold 22px Georgia";
+        ctx.fillText("CURRENT RANK: " + badgeRanks[rank], cardX + cardW / 2, cardY + 85);
 
-ctx.fillRect(
-    40,
-    120,
-    160,
-    50
-);
-// end
+        ctx.font = "16px Georgia";
+        ctx.fillText("REQUIREMENTS FOR NEXT PROMOTION:", cardX + cardW / 2, cardY + 115);
 
-ctx.strokeRect(
-    40,
-    190,
-    160,
-    50
-);
-// end
+        // Left Column
+        ctx.textAlign = "left";
+        ctx.fillText("- " + this.formatNumber(goal) + " Total Kills", cardX + 200, cardY + 145);
+        ctx.fillText("- " + this.formatNumber(timeGoal) + " Sec Played", cardX + 200, cardY + 170);
+        ctx.fillText("- " + this.formatNumber(goal) + " Air Assault Kills", cardX + 200, cardY + 195);
 
-        ctx.strokeStyle =
-            "#d8b46a";
+        // Right Column
+        ctx.fillText("- " + this.formatNumber(goal) + " Ground Def Kills", cardX + 550, cardY + 145);
+        ctx.fillText("- " + this.formatNumber(taskGoal) + " Special Task Kills", cardX + 550, cardY + 170);
+        
+        ctx.font = "italic 14px Georgia";
+        ctx.fillText("Task: " + rankTasks[rank], cardX + 550, cardY + 195);
 
-        ctx.strokeRect(
-            40,
-            120,
-            160,
-            50
-        );
+        const playtimeMinutes = stats.totalPlayTime / 60;
+        const basePay = 10; 
+        const totalMoney = Math.floor(playtimeMinutes * basePay);
+        
+        ctx.textAlign = "left";
+        ctx.font = "bold 16px Georgia";
+        ctx.fillStyle = "#333"; 
+        ctx.fillText("BASE PAY: $" + basePay + " / min", cardX + 200, cardY + 225);
+        ctx.fillText("TOTAL EARNINGS: $" + this.formatNumber(totalMoney), cardX + 550, cardY + 225);
 
-        ctx.fillStyle =
-            "#d8c090";
+        //--------------------------------------------------
+        // RANK BADGE (Left Side of Card)
+        //--------------------------------------------------
+        this.drawRankBadge(ctx, cardX + 100, cardY + 130, 30, rank);
 
-        ctx.fillText(
-            "+1000 KILLS",
-			
-            120,
-            152
-        );
-		
-		ctx.fillRect(
-    40,
-    190,
-    160,
-    50
-);
-		
-		ctx.fillText(
-    "RESET",
+        //--------------------------------------------------
+        // SEPARATE APPROVED STAMP (Right Side of Card)
+        //--------------------------------------------------
+        const stampX = cardX + cardW - 100;
+        const stampY = cardY + cardH - 60;
 
-    120,
-    222
-);
-// end
+        ctx.save();
+        ctx.translate(stampX, stampY);
+        ctx.rotate(-0.1); 
 
+        ctx.strokeStyle = "#c44";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(0, 0, 45, 0, Math.PI * 2);
+        ctx.stroke();
+        
+        ctx.fillStyle = "#c44";
+        ctx.font = "bold 16px Georgia";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("APPROVED", 0, -10);
+        ctx.fillText("FOR DUTY", 0, 15);
 
-ctx.fillStyle =
-    "#2a1d10";
+        ctx.restore();
+        ctx.textBaseline = "alphabetic";
 
-ctx.fillRect(
-    40,
-    260,
-    160,
-    50
-);
+        //--------------------------------------------------
+        // DEBUG PANEL
+        //--------------------------------------------------
+        const dbgX = 40;
+        const dbgW = 160;
+        const dbgH = 40;
+        let dbgY = 120;
 
-ctx.strokeStyle =
-    "#d8b46a";
+        ctx.font = "18px Georgia";
+        ctx.textAlign = "center";
 
-ctx.strokeRect(
-    40,
-    260,
-    160,
-    50
-);
+        const drawBtn = (label) => {
+            ctx.fillStyle = "#2a1d10";
+            ctx.fillRect(dbgX, dbgY, dbgW, dbgH);
+            ctx.strokeStyle = "#d8b46a";
+            ctx.strokeRect(dbgX, dbgY, dbgW, dbgH);
+            ctx.fillStyle = "#d8c090";
+            ctx.fillText(label, dbgX + dbgW/2, dbgY + 26);
+            dbgY += 50;
+        };
 
-ctx.fillStyle =
-    "#d8c090";
-
-ctx.fillText(
-    "+1000 SEC",
-    120,
-    292
-);
-// end
-
-       //--------------------------------------------------
-// promote button
-//--------------------------------------------------
-
-if (
-    bodyCount >= goal
-)
-{
-    const promoteX =
-        canvas.width - 520;
-
-    const promoteY =
-        20;
-
-    const promoteW =
-        220;
-
-    const promoteH =
-        50;
-
-    ctx.fillStyle =
-        "#204020";
-
-    ctx.fillRect(
-        promoteX,
-        promoteY,
-        promoteW,
-        promoteH
-    );
-
-    ctx.strokeStyle =
-        "#d8b46a";
-
-    ctx.strokeRect(
-        promoteX,
-        promoteY,
-        promoteW,
-        promoteH
-    );
-
-    ctx.fillStyle =
-        "#d8c090";
-
-    ctx.font =
-        "22px Georgia";
-
-    ctx.textAlign =
-        "center";
-
-    ctx.fillText(
-        "PROMOTE",
-        promoteX +
-        promoteW / 2,
-        promoteY + 33
-    );
-}
-// end promote button
-
+        drawBtn("+1000 KILLS");
+        drawBtn("+1000 SEC");
+        drawBtn("+100 GM01");
+        drawBtn("+100 GM03");
+        drawBtn("+10 TASK");
+        drawBtn("RESET");
     }
-// end draw
-
 }
-// end ScreenBadgeRoom
 
-const screenBadgeRoom =
-    new ScreenBadgeRoom();
+const screenBadgeRoom = new ScreenBadgeRoom();
