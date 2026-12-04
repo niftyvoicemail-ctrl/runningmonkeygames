@@ -20,8 +20,8 @@
   #photoCanvas    { z-index:2; display:none; }
   #photoCanvas.visible { display:block; }
   #damageCanvas   { z-index:3; pointer-events:none; }
-  #gasCanvas      { z-index:4; pointer-events:none; }   /* gas wet layer */
-  #fireCanvas     { z-index:5; pointer-events:none; }   /* fire animation frames */
+  #gasCanvas      { z-index:4; pointer-events:none; }   
+  #fireCanvas     { z-index:5; pointer-events:none; }   
   #particleCanvas { z-index:6; pointer-events:none; }
   #hitCanvas      { z-index:7; cursor:crosshair; display:none; }
   #hitCanvas.visible { display:block; }
@@ -71,7 +71,7 @@
   /* ── MONETIZATION COIN PROMPT ────────────────────────────── */
   #coinPrompt {
     position:fixed;
-    bottom:98px;          /* sits above the HUD row */
+    bottom:98px;
     left:50%;
     transform:translateX(-50%);
     display:none;
@@ -79,7 +79,7 @@
     align-items:center;
     gap:4px;
     z-index:26;
-    pointer-events:none;  /* clicks pass through to btnSnap below */
+    pointer-events:none;
     user-select:none;
   }
   #coinPrompt.visible { display:flex; }
@@ -180,8 +180,9 @@
 <canvas id="particleCanvas"></canvas>
 <canvas id="hitCanvas"></canvas>
 
+<!-- FIXED: Path to the assets folder and correct filename -->
 <div id="titleScreen" onclick="dismissTitle()">
-  <img id="titleImg" src="sound_and_images/00-title page.png" alt="Photo Defender"
+  <img id="titleImg" src="assets/101-title_image.png" alt="Photo Defender"
        onerror="this.style.background='#222';this.style.display='none';">
 </div>
 
@@ -196,7 +197,8 @@
 
 <div id="hud" style="display:none">
   <button class="hbtn" id="btnSnap" disabled title="Take photo">
-    <img id="btnSnapImg" src="sound_and_images/00-camera.png" alt="📸"
+    <!-- FIXED: Path to the assets folder -->
+    <img id="btnSnapImg" src="assets/00-camera.png" alt="📸"
          style="width:34px;height:34px;object-fit:contain;"
          onerror="this.style.display='none';document.getElementById('btnSnapEmoji').style.display='block'">
     <span id="btnSnapEmoji" style="display:none;font-size:26px">📸</span>
@@ -208,58 +210,25 @@
 
 <script>
 // ════════════════════════════════════════════════════════════════
-// PHOTO DEFENDER 5.0 — Revised
-// Manifest-driven. Edit photo_defender_manifest.txt to adjust
-// all asset paths, volumes, timings, and gameplay values.
+// PHOTO DEFENDER 5.0
 // ════════════════════════════════════════════════════════════════
 
-// ════════════════════════════════════════════════════════════════
-// MONETIZATION ADAPTER — platform-agnostic camera-lock system
-// ────────────────────────────────────────────────────────────────
-// HOW TO CONFIGURE FOR YOUR PLATFORM
-//   Edit the MONETIZE object below (or override it after page load):
-//
-//   MONETIZE.coinSymbol  — the emoji/text shown above the camera
-//   MONETIZE.coinMsg     — the short message shown (e.g. "1 Kred please")
-//   MONETIZE.requestCredit(callback) — your platform's purchase call.
-//       Call callback(true)  when the player successfully spends a credit.
-//       Call callback(false) when they cancel or it fails.
-//
-// KONGREGATE EXAMPLE (add after </script>):
-//   MONETIZE.coinSymbol = "K";
-//   MONETIZE.coinMsg    = "1 Kred please";
-//   MONETIZE.requestCredit = function(cb) {
-//     kongregateAPI.mtx.purchaseItems(["extra_photo"], function(result){
-//       cb(result.success);
-//     });
-//   };
-// ────────────────────────────────────────────────────────────────
+// ── MONETIZATION ADAPTER ─────────────────────────────────────
 var MONETIZE = {
-  // Visual strings — replace per platform without touching game logic
   coinSymbol : "🪙",
   coinMsg    : "1 coin please",
-
-  // Max extra photos purchasable per image (0 = feature disabled)
   maxExtraPhotos : 1,
-
-  // Destruction threshold (0-1) above which prompt auto-dismisses
   freeThreshold : 0.75,
-
-  // Platform adapter — replace the body of this function per platform.
-  // Must call cb(true) on grant, cb(false) on deny/cancel.
   requestCredit : function(cb) {
-    // DEFAULT: immediately grant (simulate a purchase).
-    // Replace with your real payment call; never call cb() more than once.
     setTimeout(function(){ cb(true); }, 0);
   }
 };
 
-// ── Monetization runtime state ────────────────────────────────
-var _monCamLocked    = false;  // camera locked after snap
-var _monExtraUsed    = 0;      // extra photos granted this image
-var _monPromptActive = false;  // coin prompt currently showing
+var _monCamLocked    = false;
+var _monExtraUsed    = 0;
+var _monPromptActive = false;
 
-var _coinPromptEl = null;  // cached after DOM ready
+var _coinPromptEl = null;
 var _coinIconEl   = null;
 var _coinMsgEl    = null;
 
@@ -271,7 +240,6 @@ function _monGetEls() {
   }
 }
 
-// Show the coin prompt with current platform strings
 function _monShowPrompt() {
   _monGetEls();
   _coinIconEl.textContent = MONETIZE.coinSymbol;
@@ -281,7 +249,6 @@ function _monShowPrompt() {
   _monPromptActive = true;
 }
 
-// Hide the coin prompt and unlock the camera
 function _monHidePrompt() {
   _monGetEls();
   _coinPromptEl.classList.remove("visible");
@@ -290,15 +257,13 @@ function _monHidePrompt() {
   _monPromptActive = false;
 }
 
-// Called by doSnap — lock camera and show prompt (if feature enabled)
 function _monOnSnap() {
-  _monExtraUsed = 0;  // reset per-image counter
-  if (MONETIZE.maxExtraPhotos <= 0) return;  // feature disabled
+  _monExtraUsed = 0;
+  if (MONETIZE.maxExtraPhotos <= 0) return;
   _monCamLocked = true;
   _monShowPrompt();
 }
 
-// Called each render tick with current destruction fraction (0-1)
 function _monCheckThreshold(destroyedFraction) {
   if (!_monPromptActive) return;
   if (destroyedFraction >= MONETIZE.freeThreshold) {
@@ -306,27 +271,20 @@ function _monCheckThreshold(destroyedFraction) {
   }
 }
 
-// Called when the player taps the locked camera button
 function _monHandleCamClick() {
-  if (!_monCamLocked) return false;  // not locked — let doSnap run normally
+  if (!_monCamLocked) return false;
   if (_monExtraUsed >= MONETIZE.maxExtraPhotos) {
-    // Already used maximum extra shots — do nothing (silent deny)
-    return true;  // consume the event
+    return true;
   }
   MONETIZE.requestCredit(function(granted) {
-    if (!granted) return;  // player cancelled — no state change
+    if (!granted) return;
     _monExtraUsed++;
-    // Unlock camera for exactly one extra snap
     _monHidePrompt();
-    // Take the photo immediately on grant
     doSnap();
-    // If extra quota exhausted, re-lock after the new snap
-    // (doSnap calls _monOnSnap which will re-lock for next cycle)
   });
-  return true;  // consume the event whether granted or not
+  return true;
 }
 
-// ── Returns fraction of non-void tiles that are destroyed ─────
 function getDestructionPct() {
   if (!pixHP || !pxMat) return 0;
   var total = 0, dead = 0;
@@ -341,11 +299,10 @@ function getDestructionPct() {
 
 // ── MANIFEST PARSER ──────────────────────────────────────────
 var CFG = {};
-var ASSETS = "sound_and_images/";
-// Cache-bust suffix appended to every image/audio load so edits appear immediately
+// FIXED: Changed to assets/
+var ASSETS = "assets/";
 var CB = "?v=" + Date.now();
 
-// Bust a path — add CB unless it already has a query string
 function bust(path) { return path && path.indexOf("?") < 0 ? path + CB : path; }
 
 function parseManifest(text) {
@@ -402,8 +359,8 @@ function playSound(path, volume, loop) {
   loop   = loop || false;
   var a = getAC();
   var nodeRef = { src: null };
-  var cacheKey = path;   // stable key (no bust) so cache hits work
-  var fetchPath = bust(path);  // busted for actual fetch
+  var cacheKey = path; 
+  var fetchPath = bust(path); 
 
   function _play(buf) {
     var src = a.createBufferSource();
@@ -424,7 +381,6 @@ function playSound(path, volume, loop) {
   return nodeRef;
 }
 
-// Procedural audio fallbacks
 function noise(dur, gainVal, loFreq, hiFreq) {
   var a=getAC(), len=a.sampleRate*dur|0, buf=a.createBuffer(1,len,a.sampleRate);
   var d=buf.getChannelData(0); for(var i=0;i<len;i++) d[i]=Math.random()*2-1;
@@ -493,13 +449,12 @@ var fCtx  = fireCvs.getContext("2d");
 var ptCtx = ptCvs.getContext("2d");
 
 // ── TITLE MUSIC ───────────────────────────────────────────────
-// Music is decoded as soon as the manifest loads, held in a buffer.
-// It starts playing the moment the user first taps (AC unlock).
 var titleMusicSrc  = null;
-var titleMusicBuf  = null;   // pre-decoded buffer, ready to play
+var titleMusicBuf  = null;
 
 function preloadTitleMusic(onReady) {
-  var path = cfgStr("TITLE","music","") || "00-title-music.wav";
+  // FIXED: Changed fallback to 101-title_music.wav
+  var path = cfgStr("TITLE","music","") || "101-title_music.wav";
   path = (path.indexOf("/") >= 0) ? path : ASSETS + path;
   path = bust(path);
   fetch(path)
@@ -516,7 +471,7 @@ function preloadTitleMusic(onReady) {
 }
 
 function startTitleMusic() {
-  if (titleMusicSrc) return;   // already playing
+  if (titleMusicSrc) return;
   var vol  = cfgNum("TITLE","music_volume",0.55);
   var loop = cfgStr("TITLE","music_loop","true") === "true";
   var a = getAC();
@@ -534,8 +489,8 @@ function startTitleMusic() {
     _play(titleMusicBuf);
     return;
   }
-  // Buffer not ready yet — fetch+decode now (first-tap AC is active)
-  var path2 = cfgStr("TITLE","music","") || "00-title-music.wav";
+  // FIXED: Changed fallback to 101-title_music.wav
+  var path2 = cfgStr("TITLE","music","") || "101-title_music.wav";
   path2 = (path2.indexOf("/") >= 0) ? path2 : ASSETS + path2;
   path2 = bust(path2);
   fetch(path2)
@@ -558,21 +513,20 @@ function stopTitleMusic() {
 }
 
 // ── FIRE FRAME ANIMATION ─────────────────────────────────────
-// Loaded from manifest [FIRE_SEQUENCE] fire_frames = img1, img2, img3
 var fireFrameImgs = [];
-var fireFrameTime = 60;   // ms per frame
+var fireFrameTime = 60;
 var fireFrameIdx  = 0;
 var fireFrameTimer = 0;
-var FIRE_TILES = [];  // {col, row, intensity, size} — active fire tiles to draw with frames
+var FIRE_TILES = []; 
 
 function loadFireFrames() {
-  // Read from manifest if present, else fall back to known exact filenames
   var raw = cfgStr("FIRE_SEQUENCE","fire_frames","");
   var names;
   if (raw) {
     names = raw.split(",").map(function(s){ return s.trim(); });
   } else {
-    names = ["00-fire-frame-01.png","00-fire-frame-02.png","00-fire-frame-03.png"];
+    // FIXED: Changed to your 501 fire frames
+    names = ["501-fire-frame-01.png","501-fire-frame-02.png","501-fire-frame-03.png"];
   }
   fireFrameTime = cfgNum("FIRE_SEQUENCE","fire_frame_time",0.06) * 1000;
   fireFrameImgs = [];
@@ -589,16 +543,12 @@ var WPS  = [];
 var wIdx = 0;
 
 function buildWeapons() {
-  // Helper: read a manifest asset, fall back to a known-good filename
   function A(sec, key, fallback) {
     var v = cfgStr(sec, key, "");
     if (v) return ASSETS + v;
     return fallback ? ASSETS + fallback : "";
   }
 
-  // 01 – SNIPER
-  // Manifest keys: bang=01-sniper_bang.wav, reload=01-sniper_reload.wav
-  // reports: report_flesh/metal/paper/misc → 01-sniper-report-*.wav
   WPS.push({
     id:"sniper", label:"Sniper",
     crosshair:  A("WEAPON_01_SNIPER","crosshair","01-sniper-crosshair.png"),
@@ -624,7 +574,6 @@ function buildWeapons() {
     dmg:10.92, rad:0.8
   });
 
-  // 02 – SHOTGUN (slugs, dual barrel, reload after 2nd shot)
   var sgBang = A("WEAPON_02_SHOTGUN","bang","02-shotgun-bang.wav");
   WPS.push({
     id:"shotgun", label:"Shotgun",
@@ -651,7 +600,6 @@ function buildWeapons() {
     dmg:1.9, rad:1.8
   });
 
-  // 03 – MACHINE GUN
   WPS.push({
     id:"machinegun", label:"Machine Gun",
     crosshair:  A("WEAPON_03_MACHINEGUN","crosshair","03-machinegun-crosshair.png"),
@@ -677,9 +625,6 @@ function buildWeapons() {
     dmg:3.1, rad:1.1
   });
 
-  // 04 – RPG
-  // Manifest: bang=04-rpg-launch.wav, reload=04-rpg-reload.wav,
-  //           report=04-rpg-report.wav, report_dud=04-rpg-report-dud.wav
   WPS.push({
     id:"rpg", label:"RPG",
     crosshair:  A("WEAPON_04_RPG","crosshair","04-rpg-crosshair.png"),
@@ -709,8 +654,6 @@ function buildWeapons() {
     dmg:4.4, rad:9.9
   });
 
-  // 05 – GAS CAN
-  // Manifest: dump=05-gas_can-dump.wav, fire_burn=05-gas_can-fire-burn.wav
   WPS.push({
     id:"gascan", label:"Gas Can",
     crosshair:  A("WEAPON_05_GAS_CAN","crosshair","05-gas_can-crosshair.png"),
@@ -725,8 +668,6 @@ function buildWeapons() {
     dmg:0, rad:2.0
   });
 
-  // 06 – LOOKING GLASS (tiny burn spot, silent)
-  // Manifest: fire_burn=06-looking_glass-fire-burn.wav (kept for reference, not played)
   WPS.push({
     id:"lookingglass", label:"Looking Glass",
     crosshair:  A("WEAPON_06_LOOKING_GLASS","crosshair","06-looking_glass-crosshair.png"),
@@ -737,8 +678,6 @@ function buildWeapons() {
     dmg:0.15, rad:0.4
   });
 
-  // 07 – FLAMETHROWER
-  // Manifest: bang=07-flamethrower-sprey.wav, fire_burn=07-flamethrower-fire-burn.wav
   WPS.push({
     id:"flamethrower", label:"Flamethrower",
     crosshair:  A("WEAPON_07_FLAMETHROWER","crosshair","07-flamethrower-crosshairs.png"),
@@ -823,20 +762,18 @@ var COLS=0, ROWS=0;
 var pixHP=null, pixFire=null, pixGas=null;
 var pxR=null, pxG=null, pxB=null;
 var pxMat=null;
-var pixBurnout=null;  // per-tile char darkness 0..1; tiles randomly burnout and reignite
+var pixBurnout=null; 
 var particles=[];
 var photoImg=null;
 var ox=0,oy=0,pw=0,ph=0;
 var gameOn=false, firing=false, lastShot=0;
 
-// Per-weapon reload states
 var sgBarrel=0, sgReloading=false;
 var sniperReloading=false;
 var rpgReloading=false;
 var ftCurrentRate=180;
 var activeExplosions = [];
 
-// Damage image overlays (permanent static canvas for holes/blood)
 var holeCtx = null;
 var holeCanvas = null;
 
@@ -860,10 +797,8 @@ var MAT_FLESH=1, MAT_METAL=2, MAT_PAPER=3, MAT_MISC=0;
 var MAT_VOID=99;
 
 var RESIST = {
-  flesh_fire:0, flesh_crack:0,
-  metal_fire:0, metal_crack:0,
-  paper_fire:0, paper_crack:0,
-  misc_fire:0,  misc_crack:0
+  flesh_fire:0, flesh_crack:0, metal_fire:0, metal_crack:0,
+  paper_fire:0, paper_crack:0, misc_fire:0,  misc_crack:0
 };
 
 function loadResistances() {
@@ -878,7 +813,6 @@ function loadResistances() {
 }
 
 function classifyPixel(r, g, b) {
-  // Void detection — near-black pixels
   if (r < 18 && g < 18 && b < 18) return MAT_VOID;
   var brightness = (r+g+b)/3;
   if (brightness > 210 && Math.abs(r-g)<20 && Math.abs(g-b)<20) return MAT_PAPER;
@@ -954,7 +888,6 @@ function loadRimImg(){
   img.onerror=function(){ console.warn("Rim image failed:", path); };
 }
 
-// ── ERASE single decal tile (called whenever a tile's HP hits 0) ──
 function eraseDecalTile(col, row) {
   if (!holeCtx) return;
   holeCtx.save();
@@ -964,15 +897,13 @@ function eraseDecalTile(col, row) {
   holeCtx.restore();
 }
 
-// Draw bullet-hole damage — black circle + rim + blood stamped onto holeCanvas.
 function stampBulletHole(cx, cy, mat, radius, weaponId) {
   if (!holeCtx) return;
-  if (mat === MAT_VOID) return;   // never stamp on void
+  if (mat === MAT_VOID) return;
   var r = radius || BLOCK * 1.4;
   var isSniper = (weaponId === "sniper");
   var rimMult = isSniper ? 2.0 : 1.0;
 
-  // Black hole centre
   holeCtx.save();
   holeCtx.globalCompositeOperation = "source-over";
   holeCtx.fillStyle = "#000";
@@ -981,7 +912,6 @@ function stampBulletHole(cx, cy, mat, radius, weaponId) {
   holeCtx.fill();
   holeCtx.restore();
 
-  // Rim segments
   if (rimImg) {
     var rimSize = r * 2.8 * rimMult;
     holeCtx.save();
@@ -996,7 +926,6 @@ function stampBulletHole(cx, cy, mat, radius, weaponId) {
     holeCtx.restore();
   }
 
-  // Blood splatter (flesh only)
   if (bloodImg && mat === MAT_FLESH) {
     var bsegs = parseInt(cfgStr("BLOOD_VISUALS","blood_segments","5")) || 5;
     var bstep = cfgNum("BLOOD_VISUALS","blood_rotation_step",72);
@@ -1015,12 +944,9 @@ function stampBulletHole(cx, cy, mat, radius, weaponId) {
   }
 }
 
-// Erase hole/blood decals over void/dead tiles within a radius around cx,cy.
-// Much faster than scanning the whole grid — only checks tiles the decal could cover.
 function eraseDecalsNear(cx, cy, radiusPx) {
   if (!holeCtx || !pixHP) return;
   var pad = radiusPx + BLOCK;
-  // tile range that the decal (including blood splatter at ~4x radius) could reach
   var c0 = Math.max(0, Math.floor((cx - pad*4 - ox) / BLOCK));
   var c1 = Math.min(COLS-1, Math.ceil((cx + pad*4 - ox) / BLOCK));
   var r0 = Math.max(0, Math.floor((cy - pad*4 - oy) / BLOCK));
@@ -1037,7 +963,6 @@ function eraseDecalsNear(cx, cy, radiusPx) {
   holeCtx.restore();
 }
 
-// Legacy full-grid version — kept for collapse/shatter events only
 function eraseDecalsOverVoid() {
   if (!holeCtx || !pixHP) return;
   holeCtx.save();
@@ -1053,12 +978,11 @@ function eraseDecalsOverVoid() {
 }
 
 // ── FLESH DAMAGE AUDIO ────────────────────────────────────────
-// Plays the manifest flesh-damage wav on any flesh-material hit.
 var fleshDmgSound = "";
 var fleshDmgVol   = 0.7;
 var weaponSwapSound = "";
 var lastFleshHitTime = 0;
-var FLESH_HIT_MIN_INTERVAL = 180; // ms minimum between flesh hit sounds
+var FLESH_HIT_MIN_INTERVAL = 180; 
 function playFleshHit() {
   var now = Date.now();
   if (now - lastFleshHitTime < FLESH_HIT_MIN_INTERVAL) return;
@@ -1067,15 +991,13 @@ function playFleshHit() {
 }
 
 // ── MACHINE GUN DRIFT ────────────────────────────────────────
-// Accuracy degrades with sustained fire, resets on trigger release.
-var mgShotCount  = 0;   // shots fired in current burst
-var mgDriftMax   = 8.0; // max drift in tiles at worst accuracy
-var mgDriftDecay = 0;   // reset timer
-var mgLastFireTime = 0; // track last fire for pause detection
-var MG_PAUSE_RESET_MS = 400; // pause longer than this resets accuracy
+var mgShotCount  = 0;   
+var mgDriftMax   = 8.0; 
+var mgDriftDecay = 0;   
+var mgLastFireTime = 0; 
+var MG_PAUSE_RESET_MS = 400; 
 
 function mgDrift() {
-  // First shot is accurate, drift grows with each subsequent shot
   if (mgShotCount === 0) { mgShotCount++; return { dx:0, dy:0 }; }
   var d = Math.min(mgShotCount * 0.35, mgDriftMax);
   mgShotCount++;
@@ -1097,7 +1019,6 @@ function getReport(w, mat) {
 
 function doAudio(w, mat) {
   if (w.id==="sniper") {
-    // Sniper: bang immediately, report after delayReport, reload after delayReport+delayReload
     playSound(w.bang, w.bangVol);
     setTimeout(function(){
       playSound(getReport(w, mat), w.reportVol);
@@ -1107,28 +1028,17 @@ function doAudio(w, mat) {
     }, (w.delayReport||60) + (w.delayReload||250) + 600);
 
   } else if (w.id==="shotgun") {
-    // Handled inline in shoot()
-
   } else if (w.id==="rpg") {
-    // Handled inline in shoot()
-
   } else if (w.id==="machinegun") {
-    // Handled inline in shoot()
-
   } else if (w.id==="gascan") {
     playSound(w.dump, w.dumpVol);
-
   } else if (w.id==="lookingglass") {
-    // Silent
-
   } else if (w.id==="flamethrower") {
-    // Rate-limit the bang sound — only play once per 120ms to prevent distortion
     var ftNow = Date.now();
     if (!w._lastBang || ftNow - w._lastBang > 120) {
       playSound(w.bang, w.bangVol);
       w._lastBang = ftNow;
     }
-    // No flesh hit for flamethrower — fire tick handles that separately
   }
 }
 
@@ -1156,7 +1066,6 @@ function shoot(sx,sy){
   var tx=(sx-ox)/BLOCK, ty=(sy-oy)/BLOCK;
   var hc=Math.floor(tx), hr=Math.floor(ty);
 
-  // ── VOID HIT CHECK — complete miss, no sounds, no effects ──
   var isVoidHit = (sx < ox || sx > ox+pw || sy < oy || sy > oy+ph);
   if (!isVoidHit && hc>=0&&hc<COLS&&hr>=0&&hr<ROWS) {
     var chkIdx = hr*COLS+hc;
@@ -1168,17 +1077,14 @@ function shoot(sx,sy){
   if (hc>=0&&hc<COLS&&hr>=0&&hr<ROWS) hitMat=pxMat[hr*COLS+hc]||MAT_MISC;
 
   if (w.id==="shotgun") {
-    // Barrel 0 = RIGHT of centre (+2.5 tiles), Barrel 1 = LEFT (-2.5 tiles)
     var slugOffset = (sgBarrel===0) ? 2.5 : -2.5;
     var stx = tx + slugOffset;
 
-    // Re-check void at actual slug landing position
     var shc=Math.floor(stx), shr=Math.floor(ty);
     var slugMat = MAT_MISC;
     if(shc>=0&&shc<COLS&&shr>=0&&shr<ROWS) slugMat=pxMat[shr*COLS+shc]||MAT_MISC;
     var slugVoid = (slugMat===MAT_VOID);
 
-    // Per-barrel bang wav
     var bangSound = sgBarrel===0 ? (w.bang1||w.bang) : (w.bang2||w.bang);
     playSound(bangSound, w.bangVol);
 
@@ -1193,7 +1099,6 @@ function shoot(sx,sy){
     if (sgBarrel===0) {
       sgBarrel=1;
     } else {
-      // Both barrels spent → report + reload
       sgBarrel=0;
       sgReloading=true;
       var delRpt = w.delayReport||50;
@@ -1208,19 +1113,15 @@ function shoot(sx,sy){
 
   } else if (w.id==="sniper") {
     sniperReloading=true;
-    // Bang immediately
     playSound(w.bang, w.bangVol);
     var snapTx=tx, snapTy=ty, snapMat=hitMat;
-    // Damage after delayDamage
     setTimeout(function(){
       applyBullet(snapTx, snapTy, w, snapMat);
       if(snapMat===MAT_FLESH) playFleshHit();
     }, w.delayDamage||20);
-    // Report after delayReport
     setTimeout(function(){
       playSound(getReport(w, snapMat), w.reportVol);
     }, w.delayReport||60);
-    // Reload after delayReport + delayReload
     setTimeout(function(){
       playSound(w.reload, w.reloadVol);
       sniperReloading=false;
@@ -1234,7 +1135,7 @@ function shoot(sx,sy){
       return;
     }
     rpgReloading=true;
-    playSound(w.bang, w.bangVol);   // launch sound immediately
+    playSound(w.bang, w.bangVol); 
     var rpgTx=tx, rpgTy=ty, rpgMat=hitMat;
     setTimeout(function(){
       applyDmg(rpgTx,rpgTy,w.rad,w.dmg,w);
@@ -1256,7 +1157,6 @@ function shoot(sx,sy){
     doAudio(w, hitMat);
 
   } else if (w.id==="lookingglass") {
-    // Tiny focused burn spot — single tile, silent
     var lgc=Math.floor(tx), lgr=Math.floor(ty);
     if(lgc>=0&&lgc<COLS&&lgr>=0&&lgr<ROWS){
       var lgIdx=lgr*COLS+lgc;
@@ -1265,7 +1165,6 @@ function shoot(sx,sy){
           pixFire[lgIdx]=0.15+Math.random()*0.2;
       }
     }
-    // No sound (spec #11)
 
   } else if (w.id==="flamethrower") {
     for(var fi2=0;fi2<14;fi2++)
@@ -1276,7 +1175,6 @@ function shoot(sx,sy){
     }
 
   } else {
-    // machinegun — bang fires immediately, damage after delayDamage, report after delayReport
     var nowMs = Date.now();
     if (mgLastFireTime > 0 && nowMs - mgLastFireTime > MG_PAUSE_RESET_MS) {
       mgShotCount = 0;
@@ -1289,7 +1187,6 @@ function shoot(sx,sy){
     mty = Math.max(0, Math.min(ROWS-1, mty));
     var mc=Math.floor(mtx), mr=Math.floor(mty);
     var mMat = (mc>=0&&mc<COLS&&mr>=0&&mr<ROWS) ? (pxMat[mr*COLS+mc]||MAT_MISC) : MAT_MISC;
-    // Fire bang sound immediately — rate-limited so it doesn't stack at high fire rates
     var mgBangNow = Date.now();
     if (!w._lastBang || mgBangNow - w._lastBang > 80) {
       playSound(w.bang, w.bangVol);
@@ -1297,11 +1194,9 @@ function shoot(sx,sy){
     }
     if (mMat !== MAT_VOID) {
       var capMtx=mtx, capMty=mty, capMMat=mMat;
-      // Delay damage
       setTimeout(function(){
         applyBullet(capMtx, capMty, w, capMMat);
       }, w.delayDamage||30);
-      // Delay report sound after bang
       setTimeout(function(){
         playSound(getReport(w, capMMat), w.reportVol);
         if(capMMat===MAT_FLESH) playFleshHit();
@@ -1338,9 +1233,7 @@ function applyBullet(tx, ty, w, mat) {
       pixFire[idx]=0.5+Math.random()*0.5;
   }
 
-  // Stamp permanent hole decal
   stampBulletHole(cx, cy, mat, holeRad, w.id);
-  // Erase any decal pixels that landed over dead/void tiles — fast radius check only
   eraseDecalsNear(cx, cy, holeRad);
 
   var safeIdx = Math.max(0, Math.floor(ty)*COLS+Math.floor(tx));
@@ -1383,7 +1276,6 @@ function pourGas(tx, ty, w) {
   var rad = w.rad * 3;
   var r0=Math.max(0,Math.floor(ty-rad)-1),r1=Math.min(ROWS,Math.ceil(ty+rad)+1);
   var c0=Math.max(0,Math.floor(tx-rad)-1),c1=Math.min(COLS,Math.ceil(tx+rad)+1);
-  // Spray multiple blobs
   for (var blob=0; blob<18; blob++) {
     var btx = tx+(Math.random()-0.5)*rad*2;
     var bty = ty+(Math.random()-0.5)*rad*2;
@@ -1422,8 +1314,6 @@ function shatter(tx,ty,rad){
 }
 
 // ── FIRE SPREAD TICK ──────────────────────────────────────────
-// Full grid scanned each tick for spread (fast — most tiles skip immediately).
-// HP damage uses same full scan but is throttled per tick interval.
 var lastFireTick=0;
 
 function tickFire(now){
@@ -1445,7 +1335,6 @@ function tickFire(now){
     var resist=getResist(mat,"fire");
     var gasMult = 1 + pixGas[idx]*2;
 
-    // HP damage
     pixHP[idx]-=0.08*(1-resist)*gasMult;
 
     if(pixHP[idx]<=0){
@@ -1462,10 +1351,8 @@ function tickFire(now){
     var fi=pixFire[idx];
     var col=idx%COLS, row=idx/COLS|0;
 
-    // Ongoing smoke from burning tiles — reduced rate for performance
     if(Math.random()<0.015*fi) spawnSmoke(ox+col*BLOCK+BLOCK/2,oy+row*BLOCK+BLOCK/2);
 
-    // Fire spread
     var spreadRoll = pixGas[idx]>0 ? 0.375 : 0.25;
     var numSpread  = pixGas[idx]>0 ? 3 : 1;
     for(var sd=0;sd<numSpread;sd++){
@@ -1485,7 +1372,6 @@ function tickFire(now){
 
     pixFire[idx]+=0.05; if(pixFire[idx]>1) pixFire[idx]=1;
 
-    // Burnout dynamics
     if(pixBurnout){
       var bo=pixBurnout[idx];
       if(bo>0){
@@ -1534,18 +1420,16 @@ function checkCollapse(cx,cy,scanRad){
 }
 
 // ── RPG EXPLOSION ANIMATION ───────────────────────────────────
-// Uses the three explosion frame PNGs from the manifest:
-//   00-explosion-orange-frame.png, 00-explosion-white-frame.png, 00-explosion-yellow-frame.png
-// They are cycled rapidly at the impact point, scaled to blast radius.
 var rpgExpFrames   = [];
-var rpgExpFrameTime = 80;  // ms per frame
+var rpgExpFrameTime = 80; 
 
 function loadRpgExpFrames() {
+  // FIXED: Changed to your 504-flash frames
   var names = [
-    "00-explosion-orange-frame.png",
-    "00-explosion-white-frame.png",
-    "00-explosion-yellow-frame.png",
-    "00-explosion-orange-frame.png"   // repeat for tail
+    "504-flash-frame-01.png",
+    "504-flash-frame-02.png",
+    "504-flash-frame-03.png",
+    "504-flash-frame-01.png" 
   ];
   rpgExpFrames = [];
   names.forEach(function(n){
@@ -1555,7 +1439,6 @@ function loadRpgExpFrames() {
   });
 }
 
-// Active explosion instances rendered each frame
 var activeExplosions = [];
 
 function triggerRpgExplosion(cx, cy, radTiles) {
@@ -1569,7 +1452,6 @@ function triggerRpgExplosion(cx, cy, radTiles) {
   });
 }
 
-// Called from render() — draw active RPG explosions on fire canvas
 function drawExplosions(now) {
   for (var i = activeExplosions.length-1; i>=0; i--) {
     var exp = activeExplosions[i];
@@ -1592,11 +1474,11 @@ function drawExplosions(now) {
 }
 
 // ── PARTICLES ────────────────────────────────────────────────
-var MAX_PARTICLES = 300;  // hard cap — gameplay over graphics
+var MAX_PARTICLES = 300; 
 
 function spawnParts(x,y,r,g,b,wid){
   var n=(wid==="rpg")?12:wid==="shotgun"?6:3;
-  if(particles.length+n > MAX_PARTICLES) return;  // skip if at cap
+  if(particles.length+n > MAX_PARTICLES) return; 
   for(var i=0;i<n;i++){
     var a=Math.random()*Math.PI*2,spd=1.5+Math.random()*8;
     particles.push({x:x,y:y,vx:Math.cos(a)*spd,vy:Math.sin(a)*spd-3,
@@ -1606,10 +1488,7 @@ function spawnParts(x,y,r,g,b,wid){
   if(wid==="flamethrower"&&particles.length<MAX_PARTICLES) spawnSmoke(x,y);
 }
 
-// Fix 14: smoke with brighter highlights — each puff gets a random
-// highlight colour (light grey / warm white) drawn as a smaller inner circle
 function spawnSmoke(x,y){
-  // Reduced 60% from original — 1-2 puffs instead of 4-7
   var count=1+Math.floor(Math.random()*2);
   for(var i=0;i<count;i++){
     var bright = 90 + Math.floor(Math.random()*90);
@@ -1617,7 +1496,7 @@ function spawnSmoke(x,y){
     particles.push({
       x:x+(Math.random()-0.5)*10,y:y+(Math.random()-0.5)*4,
       vx:(Math.random()-0.5)*1.2,vy:-(0.6+Math.random()*1.8),
-      life:1,decay:0.008+Math.random()*0.012,   // faster decay = shorter lived
+      life:1,decay:0.008+Math.random()*0.012, 
       size:10+Math.random()*14,
       r:bright+warm, g:bright, b:bright,
       hlR:Math.min(255,bright+70+warm), hlG:Math.min(255,bright+65), hlB:Math.min(255,bright+65),
@@ -1633,23 +1512,16 @@ function render(now){
   lastRenderTime=now;
   tickFire(now);
 
-  // Check monetization threshold each tick
   if (_monPromptActive) _monCheckThreshold(getDestructionPct());
 
-  // Advance fire frame animation
   if (now - fireFrameTimer > fireFrameTime) {
     fireFrameTimer = now;
     if (fireFrameImgs.length > 0)
       fireFrameIdx = (fireFrameIdx+1) % fireFrameImgs.length;
   }
 
-  // ── damage canvas (dead tiles = black) ──────────────────────
   dCtx.clearRect(0,0,W,H);
-
-  // ── gas canvas (darkening wetness layer) ────────────────────
   gCtx.clearRect(0,0,W,H);
-
-  // ── fire canvas (animated frames scaled to burning tiles) ───
   fCtx.clearRect(0,0,W,H);
 
   if(pixHP){
@@ -1659,24 +1531,19 @@ function render(now){
       var idx=row*COLS+col,hp=pixHP[idx];
       var fi=pixFire[idx];
       var gi=pixGas[idx];
-      // Skip tiles with nothing to draw
       if(pxMat[idx]===MAT_VOID) continue;
       if(hp>0 && fi<=0 && gi<=0) continue;
 
       var bx=ox+col*BLOCK,by=oy+row*BLOCK;
 
       if(hp<=0){
-        // Dead tile — black void
         dCtx.fillStyle="#000"; dCtx.fillRect(bx,by,BLOCK,BLOCK);
       } else {
-
-        // Gas wetness darkening
         if(gi>0){
           gCtx.fillStyle="rgba(40,35,10,"+Math.min(gi*0.55,0.55).toFixed(3)+")";
           gCtx.fillRect(bx,by,BLOCK,BLOCK);
         }
 
-        // Fire — use animated frame image scaled to tile
         if(fi>0 && curFrame && curFrame.complete && curFrame.naturalWidth>0){
           var scale = 1.0 + fi * 1.5;
           var fw = BLOCK * scale * 2;
@@ -1686,7 +1553,6 @@ function render(now){
           var bo = (pixBurnout && pixBurnout[idx]) ? pixBurnout[idx] : 0;
           fCtx.globalAlpha = Math.min(fi * 1.1, 1.0) * (1.0 - bo * 0.85);
           fCtx.drawImage(curFrame, fx, fy, fw, fh);
-          // Draw dark charred patch when burned out
           if (bo > 0.1) {
             fCtx.globalAlpha = bo * 0.7;
             fCtx.fillStyle = "#090400";
@@ -1695,7 +1561,6 @@ function render(now){
             fCtx.fill();
           }
         } else if (fi>0) {
-          // Fallback: procedural gradient if frames not loaded
           var cx2=bx+BLOCK/2,cy2=by+BLOCK/2;
           var bo2 = (pixBurnout && pixBurnout[idx]) ? pixBurnout[idx] : 0;
           var flicker=0.7+Math.random()*0.3;
@@ -1724,7 +1589,7 @@ function render(now){
       }
     }
   }
-  fCtx.globalAlpha = 1; // reset after fire loop
+  fCtx.globalAlpha = 1; 
   if(particles.length > MAX_PARTICLES) particles.splice(0, particles.length - MAX_PARTICLES);
   ptCtx.clearRect(0,0,W,H);
   for(var i=particles.length-1;i>=0;i--){
@@ -1737,7 +1602,7 @@ function render(now){
     if(p.smoke){
       var outerR=p.r||75, outerG=p.g||75, outerB=p.b||75;
       var sz=p.size*p.life;
-      if(sz<0.5) continue;  // skip invisible
+      if(sz<0.5) continue;  
       ptCtx.globalAlpha=p.life*0.35;
       ptCtx.fillStyle="rgb("+outerR+","+outerG+","+outerB+")";
       ptCtx.beginPath(); ptCtx.arc(p.x,p.y,sz,0,Math.PI*2); ptCtx.fill();
@@ -1748,8 +1613,6 @@ function render(now){
     }
   }
   ptCtx.globalAlpha=1;
-
-  // RPG explosion frames drawn on top of fire canvas
   drawExplosions(now);
 }
 
@@ -1759,8 +1622,8 @@ function gameLoop(now){
 }
 
 // ── INPUT HANDLING ────────────────────────────────────────────
-var firingPos = {x:0, y:0};  // track current aim position
-var mgFireInterval = null;   // continuous fire loop for MG
+var firingPos = {x:0, y:0};  
+var mgFireInterval = null;   
 
 function startMgFire() {
   if (mgFireInterval) return;
@@ -1781,7 +1644,7 @@ hitCvs.addEventListener("mousedown",  function(e){
 });
 hitCvs.addEventListener("mousemove",  function(e){
   var p=getPos(e); firingPos=p;
-  if(!firing||wp().id==="machinegun") return; // MG handled by interval
+  if(!firing||wp().id==="machinegun") return; 
   shoot(p.x,p.y);
 });
 hitCvs.addEventListener("mouseup",    function(){firing=false;resetFtRate();stopMgFire();});
@@ -1883,9 +1746,9 @@ function doSnap(e){
   hitCvs.classList.add("visible");
   updateCrosshair();
   gameLoop();
-  // Lock camera and show coin prompt after photo is taken
+  
   _monOnSnap();
-  // Tutorial Step 2: show all three marks together after the first photo
+  
   if (_tutorialActive) {
     showCoach("cam2",    "Press camera icon to\ntake a new image.", btnSnap);
     showCoach("weapon",  "Press to swap\nweapons.",                 btnWeapon);
@@ -1895,13 +1758,9 @@ function doSnap(e){
 }
 
 // ── FIRST-PLAY TUTORIAL (coach marks) ────────────────────────
-// Shows only on the very first play (localStorage flag).
-// Step 1: camera tip shown when camera opens.
-// Step 2: camera + weapon + center tips shown after first photo.
-// Each mark dismisses individually as soon as the player performs that action.
 var TUTORIAL_KEY = "pd_tutorial_done_v1";
 var _tutorialActive = false;
-var _coach = {};  // id → {wrap, ring, text}
+var _coach = {};  
 
 function isFirstPlay() {
   try { return localStorage.getItem(TUTORIAL_KEY) !== "1"; } catch(e) { return true; }
@@ -1921,7 +1780,6 @@ function _coachLayer() {
   return l;
 }
 
-// target = DOM element to point at; null = centered on screen
 function showCoach(id, text, target) {
   hideCoach(id);
   var layer = _coachLayer();
@@ -1982,27 +1840,19 @@ window.addEventListener("resize", function() {
 });
 
 // ── TITLE SCREEN FLOW ─────────────────────────────────────────
-// On manifest load: set title image + camera icon, start preloading music.
-// Music auto-plays as soon as it's decoded (title is showing).
-// Click/tap on title: enter game. Music fades out.
 function setTitleImage() {
-  var name = cfgStr("TITLE","page","") || "00-title page.png";
+  // FIXED: Changed fallback to 101-title_image.png
+  var name = cfgStr("TITLE","page","") || "101-title_image.png";
   var path = (name.indexOf("/") >= 0) ? name : ASSETS + name;
   document.getElementById("titleImg").src = bust(path);
   document.getElementById("btnSnapImg").src = bust(ASSETS + (cfgStr("CAMERA","icon","") || "00-camera.png"));
 }
 
-// Called after manifest loads — starts music without waiting for a user gesture.
-// Modern browsers block autoplay; we create an AC on a silent user interaction
-// (the page itself loading is enough on most desktop browsers, but on mobile
-// we fall back to playing on the first tap gesture via dismissTitle).
 function autoStartTitleMusic() {
-  // Try immediately (works on desktop/Chrome after a page interaction)
   try {
     if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
     if (ac.state === "running") { startTitleMusic(); return; }
   } catch(e) {}
-  // On mobile, AC starts suspended — startTitleMusic is called from dismissTitle instead
 }
 
 function dismissTitle(){
@@ -2026,8 +1876,6 @@ function dismissTitle(){
   }
 }
 
-// Any click or tap anywhere on the page dismisses the title.
-// Using document instead of titleScreen avoids z-index interception issues.
 document.addEventListener("click",    function(){ dismissTitle(); });
 document.addEventListener("touchend", function(e){ e.preventDefault(); dismissTitle(); }, {passive:false});
 document.addEventListener("keydown",  function(){ dismissTitle(); });
@@ -2052,15 +1900,11 @@ fetch("photo_defender_manifest.txt?nocache=" + Date.now())
     loadRimImg();
     loadFireFrames();
     loadRpgExpFrames();
-    // Set title image and camera icon immediately (cache-busted)
     setTitleImage();
-    // Flesh damage sound
     fleshDmgSound = ASSETS + (cfgStr("GLOBAL","flesh-damage","") || "00-flesh-damage.wav");
     fleshDmgVol   = cfgNum("GLOBAL","flesh-damage_volume",0.7);
     FLESH_HIT_MIN_INTERVAL = cfgNum("GLOBAL","flesh_hit_min_interval_ms", 180);
-    // Weapon swap sound
     weaponSwapSound = ASSETS + "00-wepon-swap.wav";
-    // Preload title music and start playing as soon as decoded
     preloadTitleMusic(function(){ autoStartTitleMusic(); });
     console.log("Photo Defender 5.0 — manifest loaded OK");
     console.log("Weapons:", WPS.map(function(w){return w.label;}).join(", "));
@@ -2074,6 +1918,7 @@ fetch("photo_defender_manifest.txt?nocache=" + Date.now())
     loadRimImg();
     loadFireFrames();
     loadRpgExpFrames();
+    setTitleImage();
     fleshDmgSound = ASSETS + "00-flesh-damage.wav";
     fleshDmgVol   = 0.7;
     weaponSwapSound = ASSETS + "00-wepon-swap.wav";
